@@ -22,25 +22,73 @@ export function filterJobs(jobs: Job[], { modes, country, region }: Criteria): J
   });
 }
 
-const IGNORED = new Set(["and", "the", "for", "del", "con", "para", "senior", "junior", "semi"]);
+export const stripGender = (text: string) =>
+  text.replace(/(?<=\p{L})(?:\((?:a|as|o|os|e|es|ra)\)|\/(?:a|as)(?!\p{L}))/giu, "");
 
-const words = (text: string) => fold(text).split(/[^\p{L}\p{N}+#.]+/u).filter(Boolean);
+const IRREGULAR: Record<string, string> = { jefa: "jefe", jueza: "juez", jueces: "juez", enfermeria: "enfermer" };
+
+function stem(word: string): string {
+  if (!/^\p{L}+$/u.test(word)) return word;
+  if (IRREGULAR[word]) return IRREGULAR[word];
+  let root = word;
+  if (root.length > 5 && root.endsWith("coes")) root = `${root.slice(0, -3)}ao`;
+  else if (root.length > 5 && root.endsWith("ais")) root = `${root.slice(0, -2)}l`;
+  else if (root.length > 4 && root.endsWith("ies")) root = `${root.slice(0, -3)}y`;
+  else if (root.length > 3 && root.endsWith("s") && !root.endsWith("ss")) root = root.slice(0, -1);
+  if (IRREGULAR[root]) return IRREGULAR[root];
+  return (root.length > 3 && /[ao]$/.test(root)) || (root.length > 4 && root.endsWith("e")) ? root.slice(0, -1) : root;
+}
+
+const words = (text: string) =>
+  fold(stripGender(text))
+    .split(/[^\p{L}\p{N}+#.]+/u)
+    .map((word) => stem(word.replace(/\.+$/, "")))
+    .filter(Boolean);
+
+const stems = (list: string) => new Set(list.split(" ").map(stem));
+
+const IGNORED = stems(
+  "an and at by for in of on or the to al con de del el en es la las lo los para por se su un una y com da das do dos em na no um " +
+    "ii iii iv mx jr sr ssr junior senior semi trainee intern becario practicante pasante estudiante egresado recien titulado " +
+    "graduado graduate degree bachelor bacharel formado lic licenciado licenciatura profesional professional",
+);
+
+const WEAK = stems(
+  "analista analyst asistente assistant associate auxiliar ayudante coordinador coordinator ejecutivo encargado engineer " +
+    "especialista specialist general gerente ingeniero engenheiro jefe manager officer publico representante supervisor " +
+    "tecnico technician registered",
+);
+
+function titleWords(title: string): string[] {
+  const content = words(title).filter((word) => word.length >= 2 && !IGNORED.has(word));
+  const specific = content.filter((word) => !WEAK.has(word));
+  return specific.length ? specific : content;
+}
 
 const mentions = (text: string, phrase: string) =>
   new RegExp(`(?<![\\p{L}\\p{N}])${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}+#])`, "u").test(text);
 
+function skillMatcher(skill: string) {
+  const name = skill.trim();
+  if (name.length === 2) {
+    const exact = [name, name.toUpperCase()].filter((form) => form !== form.toLowerCase());
+    return (raw: string) => exact.some((form) => mentions(raw, form));
+  }
+  const phrase = words(name).join(" ");
+  return (_raw: string, stemmed: string) => phrase.length > 1 && mentions(stemmed, phrase);
+}
+
 export function rankLocally(jobs: Job[], { profile, terms, country }: Criteria): RankedJob[] {
-  const wanted = new Set(
-    [profile.title, ...profile.relatedTitles, ...terms].flatMap(words).filter((word) => word.length >= 3 && !IGNORED.has(word)),
-  );
-  const skills = profile.skills.map(fold).filter(Boolean);
+  const wanted = new Set([profile.title, ...profile.relatedTitles, ...terms].flatMap(titleWords));
+  const skills = profile.skills.map(skillMatcher);
 
   return jobs
     .map((job) => {
       const title = new Set(words(job.title));
-      const text = fold(`${job.title} ${job.description}`);
+      const raw = `${job.title} ${job.description}`;
+      const text = words(raw).join(" ");
       const titleHits = [...wanted].filter((word) => title.has(word)).length;
-      const skillHits = skills.filter((skill) => mentions(text, skill)).length;
+      const skillHits = skills.filter((found) => found(raw, text)).length;
       const overYears = job.minYears !== null && job.minYears > profile.yearsExperience;
       const unknownCountry = Boolean(country) && !job.countries.length;
       const weight = titleHits * 3 + Math.min(skillHits, 6) - (overYears ? 4 : 0) - (unknownCountry ? 2 : 0);
