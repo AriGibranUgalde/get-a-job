@@ -68,7 +68,7 @@ const EXTRA_PLACES: Record<string, string> = {
   MY: "kuala lumpur",
   AU: "sydney|melbourne|brisbane",
   NZ: "auckland",
-  BR: "sao paulo|rio de janeiro",
+  BR: "sao paulo|rio de janeiro|campinas|curitiba|porto alegre|belo horizonte|recife|florianopolis",
   AR: "buenos aires",
   CO: "bogota|medellin",
   PE: "lima",
@@ -165,11 +165,24 @@ function placeSegment(segment: string, country: string): Placement {
   return !meanings.length || WORLDWIDE.test(normalize(segment)) ? "unknown" : "out";
 }
 
-export function placement({ countries, location }: Pick<Job, "countries" | "location">, country: string): Placement {
+function taggedInTitle(title: string, country: string): Placement {
+  const map = (phrases ??= buildPhrases());
+  const tags = [...title.matchAll(/\(([^)]*)\)/g)].flatMap(([, tag]) => {
+    const name = normalize(tag);
+    const meaning = name === "us" || name === "usa" ? ["US"] : map.get(name);
+    return Array.isArray(meaning) ? [meaning] : [];
+  });
+  if (!tags.length) return "unknown";
+  return tags.some((codes) => codes.includes(country)) ? "in" : "out";
+}
+
+type Located = Pick<Job, "countries" | "location"> & Partial<Pick<Job, "title">>;
+
+export function placement({ countries, location, title = "" }: Located, country: string): Placement {
   if (countries.length) return countries.includes(country) ? "in" : "out";
   const segments = location.split(/[;|]/).map((segment) => segment.trim()).filter(Boolean);
   if (segments.length > 1 && /(?:\.\.\.|…)$/.test(segments[segments.length - 1])) segments.pop();
   const found = segments.map((segment) => placeSegment(segment, country));
   if (found.includes("in")) return "in";
-  return !found.length || found.includes("unknown") ? "unknown" : "out";
+  return !found.length || found.includes("unknown") ? taggedInTitle(title, country) : "out";
 }

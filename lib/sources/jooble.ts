@@ -36,7 +36,7 @@ async function post(key: string, body: string, signal: AbortSignal): Promise<Pag
   return page;
 }
 
-function toJob(listing: Listing, country: string): Job {
+function toJob(listing: Listing): Job {
   const title = stripHtml(listing.title);
   const location = listing.location ?? "";
   const description = stripHtml(listing.snippet ?? "");
@@ -48,7 +48,7 @@ function toJob(listing: Listing, country: string): Job {
     company: listing.company ?? "",
     url: listing.link,
     location,
-    countries: [country],
+    countries: [],
     mode: modeFromText(`${title} ${location}`),
     minYears: extractMinYears(description),
     publishedAt: Number.isNaN(published.getTime()) ? null : published.toISOString(),
@@ -59,12 +59,13 @@ function toJob(listing: Listing, country: string): Job {
 export const jooble: Source = {
   name: "Jooble",
   async search({ country, region, terms }, signal) {
-    const keys: Record<string, string> = JSON.parse(process.env.JOOBLE_KEYS || "{}");
+    const configured = process.env.JOOBLE_KEYS?.trim() || "{}";
+    const keys: Record<string, string> = configured.startsWith("{") ? JSON.parse(configured) : { US: configured };
     const key = keys[country];
     if (!key) return [];
     const pages = await Promise.all(
       terms.map((term) => post(key, JSON.stringify({ keywords: term, location: region.trim() }), signal)),
     );
-    return pages.flatMap((page) => page.jobs.map((listing) => toJob(listing, country))).filter((job) => isWebUrl(job.url));
+    return pages.flatMap((page) => page.jobs.map(toJob)).filter((job) => isWebUrl(job.url));
   },
 };
