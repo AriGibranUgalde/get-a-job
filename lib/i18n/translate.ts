@@ -14,7 +14,7 @@ const system = (code: string) =>
     `Translate every value of the JSON object given by the user from English into the language with ISO 639-1 code ${code}.`,
     "The values are the interface and privacy texts of a job search website. Use short, natural wording and keep the exact meaning.",
     "Keep every key unchanged. Keep placeholders such as {n} exactly as written.",
-    "Do not translate product or company names such as get-a-job, Groq, Adzuna, Jooble, Himalayas, Get on Board, Jobicy, Greenhouse, Lever, Ashby or LinkedIn.",
+    "Do not translate product or company names such as GET A JOB, Groq, Adzuna, Jooble, Himalayas, Get on Board, Jobicy, Greenhouse, Lever, Ashby or LinkedIn.",
   ].join("\n");
 
 function parse(text: string | null): unknown {

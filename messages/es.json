@@ -1,5 +1,5 @@
 {
-  "app.name": "get-a-job",
+  "app.name": "GET A JOB",
   "app.description": "Vacantes reales ordenadas según tu CV, con enlace a la publicación original.",
   "steps.label": "Pasos",
   "steps.cvHint": "Sube el PDF o salta este paso.",

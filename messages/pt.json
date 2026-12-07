@@ -1,5 +1,5 @@
 {
-  "app.name": "get-a-job",
+  "app.name": "GET A JOB",
   "app.description": "Vagas reais ordenadas de acordo com o seu currículo, com link para o anúncio original.",
   "steps.label": "Etapas",
   "steps.cvHint": "Envie o PDF ou pule esta etapa.",

@@ -1,4 +1,4 @@
-# get-a-job
+# GET A JOB
 
 Subes tu CV, revisas el perfil detectado y obtienes vacantes de fuentes públicas ordenadas por coincidencia, cada una con enlace a su publicación original.
 

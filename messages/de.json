@@ -1,5 +1,5 @@
 {
-  "app.name": "get-a-job",
+  "app.name": "GET A JOB",
   "app.description": "Echte Stellenangebote, nach deinem Lebenslauf sortiert, mit Link zur Originalanzeige.",
   "steps.label": "Schritte",
   "steps.cvHint": "Lade die PDF hoch oder überspringe diesen Schritt.",

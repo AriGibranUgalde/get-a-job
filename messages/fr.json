@@ -1,5 +1,5 @@
 {
-  "app.name": "get-a-job",
+  "app.name": "GET A JOB",
   "app.description": "De vraies offres d’emploi classées selon votre CV, avec un lien vers l’annonce d’origine.",
   "steps.label": "Étapes",
   "steps.cvHint": "Importez le PDF ou passez cette étape.",
