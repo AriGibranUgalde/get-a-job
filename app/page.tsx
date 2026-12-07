@@ -64,28 +64,49 @@ export default function Home() {
 
   return (
     <main>
-      <p className="brand">{t("app.name")}</p>
-      <nav aria-label={t("steps.label")}>
-        <ol className="steps">
-          {STEPS.map((name) => (
-            <li key={name}>
-              <button
-                type="button"
-                aria-current={name === step ? "step" : undefined}
-                disabled={busy || !reachable[name]}
-                onClick={() => go(name)}
-              >
-                {t(`steps.${name}`)}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <h1 ref={heading} tabIndex={-1}>{title}</h1>
-      {problem && <p className="notice" role="alert">{t(problem)}</p>}
-      {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
-      {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={search} />}
-      {step === "results" && response && <Results response={response} onEdit={() => go("profile")} />}
+      <header className="top">
+        <p className="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path className="paper" d="M6 3h14l6 6v20H6z" />
+            <path className="mark" d="M10 13h12v6H10z" />
+            <path className="ink" d="M10 10h7M10 16h12M10 23h12" />
+          </svg>
+          {t("app.name")}
+        </p>
+        <nav aria-label={t("steps.label")}>
+          <ol className="steps">
+            {STEPS.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-current={name === step ? "step" : undefined}
+                  disabled={busy || !reachable[name]}
+                  onClick={() => go(name)}
+                >
+                  <strong>{t(`steps.${name}`)}</strong>
+                  <span>{t(`steps.${name}Hint`)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </header>
+      <div className={`view view-${step}`}>
+        <div className="intro">
+          <h1 ref={heading} tabIndex={-1}>{title}</h1>
+          {step === "cv" && <p className="lead">{t("app.description")}</p>}
+          {step === "profile" && <p className="lead">{t("profile.intro")}</p>}
+          {step === "results" && (
+            <button className="button quiet" type="button" onClick={() => go("profile")}>{t("results.edit")}</button>
+          )}
+        </div>
+        <div className="content stack">
+          {problem && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
+          {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
+          {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={search} />}
+          {step === "results" && response && <Results response={response} />}
+        </div>
+      </div>
     </main>
   );
 }

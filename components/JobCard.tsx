@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/components/I18nProvider";
 import type { MessageKey } from "@/lib/i18n";
+import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob } from "@/lib/types";
 
 export function JobCard({ job }: { job: RankedJob }) {
@@ -18,12 +19,16 @@ export function JobCard({ job }: { job: RankedJob }) {
   const estimated = job.score !== null || job.reason || job.missing.length > 0 || job.overYears;
 
   return (
-    <article className="job">
+    <article className="job" data-testid="job-card">
       <div className="listing">
         <h2>
-          <a href={job.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")} dir="auto">
-            {job.title || unknown}
-          </a>
+          {isWebUrl(job.url) ? (
+            <a href={job.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")} dir="auto">
+              {job.title || unknown}
+            </a>
+          ) : (
+            <span dir="auto">{job.title || unknown}</span>
+          )}
         </h2>
         <p className="company" dir="auto">
           <span className="sr-only">{t("job.company")}: </span>
@@ -34,7 +39,17 @@ export function JobCard({ job }: { job: RankedJob }) {
             <div key={label}>
               <dt>{t(label)}</dt>
               <dd dir="auto">
-                {value.length > 120 ? (
+                {label === "job.source" && value === "Adzuna" ? (
+                  <a
+                    className="adzuna"
+                    href={job.countries.includes("MX") ? "https://www.adzuna.com.mx" : "https://www.adzuna.com"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={t("job.newTab")}
+                  >
+                    Adzuna
+                  </a>
+                ) : value.length > 120 ? (
                   <details>
                     <summary>{value.slice(0, 80)}…</summary>
                     {value}
