@@ -51,12 +51,12 @@ describe("jooble", () => {
     expect(await jooble.search({ ...criteria, terms: ["enfermera"] }, signal)).toEqual([
       {
         id: "jooble:123", source: "Jooble", title: "Enfermera", company: "Hospital Sur",
-        url: "https://mx.jooble.org/desc/123", location: "Guadalajara", countries: [], mode: null,
+        url: "https://mx.jooble.org/desc/123", location: "Guadalajara", countries: ["MX"], mode: null,
         minYears: null, publishedAt: "2026-12-02T08:30:00.000Z", description: "... Enfermera presencial...",
       },
     ]);
     const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe("https://jooble.org/api/mx-key");
+    expect(url).toBe("https://mx.jooble.org/api/mx-key");
     expect(init?.method).toBe("POST");
     expect(init?.headers).toEqual({ "Content-Type": "application/json" });
     expect(JSON.parse(init?.body as string)).toEqual({ keywords: "enfermera", location: "Jalisco" });
@@ -74,7 +74,7 @@ describe("jooble", () => {
   it("fails without leaking the key and does not cache the failure", async () => {
     const fetch = stub(() => new Response("", { status: 429 }));
     const search = () => jooble.search({ ...criteria, terms: ["contador"] }, signal);
-    await expect(search()).rejects.toThrow(/^429 jooble\.org$/);
+    await expect(search()).rejects.toThrow(/^429 mx\.jooble\.org$/);
     await expect(search()).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(2);
   });

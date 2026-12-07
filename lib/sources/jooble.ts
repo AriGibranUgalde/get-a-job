@@ -17,18 +17,18 @@ const TTL_MS = 3_600_000;
 const MAX_ENTRIES = 200;
 const cache = new Map<string, { expires: number; page: Page }>();
 
-async function post(key: string, body: string, signal: AbortSignal): Promise<Page> {
+async function post(host: string, key: string, body: string, signal: AbortSignal): Promise<Page> {
   const id = `${key} ${body}`;
   const hit = cache.get(id);
   if (hit && hit.expires > Date.now()) return hit.page;
-  const response = await fetch(`https://jooble.org/api/${key}`, {
+  const response = await fetch(`https://${host}/api/${key}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,
     signal,
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`${response.status} jooble.org`);
+  if (!response.ok) throw new Error(`${response.status} ${host}`);
   const page = (await response.json()) as Page;
   cache.delete(id);
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!);
@@ -36,7 +36,7 @@ async function post(key: string, body: string, signal: AbortSignal): Promise<Pag
   return page;
 }
 
-function toJob(listing: Listing): Job {
+function toJob(listing: Listing, countries: string[]): Job {
   const title = stripHtml(listing.title);
   const location = listing.location ?? "";
   const description = stripHtml(listing.snippet ?? "");
@@ -48,7 +48,7 @@ function toJob(listing: Listing): Job {
     company: listing.company ?? "",
     url: listing.link,
     location,
-    countries: [],
+    countries,
     mode: modeFromText(`${title} ${location}`),
     minYears: extractMinYears(description),
     publishedAt: Number.isNaN(published.getTime()) ? null : published.toISOString(),
@@ -63,9 +63,11 @@ export const jooble: Source = {
     const keys: Record<string, string> = configured.startsWith("{") ? JSON.parse(configured) : { US: configured };
     const key = keys[country];
     if (!key) return [];
+    const general = country === "US";
+    const host = general ? "jooble.org" : `${country.toLowerCase()}.jooble.org`;
     const pages = await Promise.all(
-      terms.map((term) => post(key, JSON.stringify({ keywords: term, location: region.trim() }), signal)),
+      terms.map((term) => post(host, key, JSON.stringify({ keywords: term, location: region.trim() }), signal)),
     );
-    return pages.flatMap((page) => page.jobs.map(toJob)).filter((job) => isWebUrl(job.url));
+    return pages.flatMap((page) => page.jobs.map((listing) => toJob(listing, general ? [] : [country]))).filter((job) => isWebUrl(job.url));
   },
 };

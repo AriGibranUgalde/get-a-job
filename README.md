@@ -114,7 +114,7 @@ LinkedIn, Indeed, Computrabajo, OCC Mundial, Workana y Portal del Empleo aparece
 ## Estado y límites conocidos
 
 - No hay una versión publicada y los archivos de despliegue no se han probado en un servidor.
-- Jooble solo se ha probado con una clave de Estados Unidos.
+- Jooble usa una clave por país: `JOOBLE_KEYS={"MX":"clave","US":"clave"}`. Probado con México y Estados Unidos.
 - Antes de publicar hay que confirmar los permisos abiertos de la tabla.
 - La calidad de las puntuaciones es una estimación del modelo, sin evaluación medida.
 - La cobertura depende de las fuentes: varias se centran en trabajo remoto o tecnológico.
