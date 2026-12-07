@@ -4,6 +4,12 @@ Máquina ARM (Ampere A1) con Ubuntu, Node como servicio de systemd en `127.0.0.1
 
 Sustituye `example.com` por tu dominio e `IP_PUBLICA` por la IP de tu máquina. En Ubuntu el usuario SSH es `ubuntu`; en Oracle Linux es `opc`.
 
+## Memoria mínima
+
+Usa una máquina con 2 GB de RAM como mínimo. La micro AMD de Always Free (`VM.Standard.E2.1.Micro`, 1 GB) no es suficiente; usa Ampere A1 (`VM.Standard.A1.Flex`).
+
+Medido en una Mac con Node 26, solo con los tableros de empresas (Greenhouse, Lever y Ashby; unos 5000 empleos y 66 MB de descarga): el proceso llega a entre 360 y 470 MB durante una búsqueda sin caché y se queda entre 210 y 340 MB después. A eso se suman Next.js, las demás fuentes, el sistema, Caddy y la compilación del paso 9, que corre en la misma máquina. Los 2 GB son un margen estimado: no se ha probado en una máquina de OCI.
+
 ## Antes de empezar
 
 - Cuenta de Oracle Cloud y un par de claves SSH.
@@ -15,7 +21,7 @@ Sustituye `example.com` por tu dominio e `IP_PUBLICA` por la IP de tu máquina. 
 ## 1. Máquina
 
 1. Compute > Instances > Create instance.
-2. Imagen: Ubuntu LTS para `aarch64`. Forma: `VM.Standard.A1.Flex`, dentro de los límites Always Free vigentes de tu cuenta.
+2. Imagen: Ubuntu LTS para `aarch64`. Forma: `VM.Standard.A1.Flex` con 2 GB de RAM o más, dentro de los límites Always Free vigentes de tu cuenta.
 3. Red: subred pública con IP pública. Sube tu clave SSH pública.
 4. Convierte la IP en reservada para que no cambie si recreas la máquina.
 

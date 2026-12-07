@@ -1,5 +1,5 @@
 import companies from "@/config/companies.json";
-import { countryCode, extractMinYears, isWebUrl, modeFromText, stripHtml } from "@/lib/jobs/normalize";
+import { countryCode, extractMinYears, modeFromText, stripHtml } from "@/lib/jobs/normalize";
 import { fromCompanies } from "@/lib/sources/companies";
 import type { Job, Source } from "@/lib/types";
 
@@ -34,12 +34,12 @@ function toJob(listing: Listing, company: string): Job {
 
 export const greenhouse: Source = {
   name: "Greenhouse",
-  async search(_criteria, signal) {
-    const boards = await fromCompanies<{ jobs: Listing[] }>(
+  search(_criteria, signal) {
+    return fromCompanies(
       companies.greenhouse,
       (slug) => `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`,
+      (data: { jobs: Listing[] }, company) => data.jobs.map((job) => toJob(job, company)),
       signal,
     );
-    return boards.flatMap(({ company, data }) => data.jobs.map((job) => toJob(job, company.name))).filter((job) => isWebUrl(job.url));
   },
 };

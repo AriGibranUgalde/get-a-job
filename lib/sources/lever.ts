@@ -1,5 +1,5 @@
 import companies from "@/config/ats-extra.json";
-import { extractMinYears, isWebUrl, modeFromText, stripHtml } from "@/lib/jobs/normalize";
+import { extractMinYears, modeFromText, stripHtml } from "@/lib/jobs/normalize";
 import { fromCompanies } from "@/lib/sources/companies";
 import type { Job, Source } from "@/lib/types";
 
@@ -40,12 +40,12 @@ function toJob(listing: Listing, company: string): Job {
 
 export const lever: Source = {
   name: "Lever",
-  async search(_criteria, signal) {
-    const boards = await fromCompanies<Listing[]>(
+  search(_criteria, signal) {
+    return fromCompanies(
       companies.lever,
       (slug) => `https://api.lever.co/v0/postings/${slug}?mode=json`,
+      (data: Listing[], company) => data.map((job) => toJob(job, company)),
       signal,
     );
-    return boards.flatMap(({ company, data }) => data.map((job) => toJob(job, company.name))).filter((job) => isWebUrl(job.url));
   },
 };

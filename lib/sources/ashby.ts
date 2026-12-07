@@ -1,5 +1,5 @@
 import companies from "@/config/ats-extra.json";
-import { countryCode, extractMinYears, isWebUrl, modeFromText, stripHtml } from "@/lib/jobs/normalize";
+import { countryCode, extractMinYears, modeFromText, stripHtml } from "@/lib/jobs/normalize";
 import { fromCompanies } from "@/lib/sources/companies";
 import { MANY_COUNTRIES } from "@/lib/sources/lever";
 import type { Job, Source } from "@/lib/types";
@@ -41,14 +41,12 @@ function toJob(listing: Listing, company: string): Job {
 
 export const ashby: Source = {
   name: "Ashby",
-  async search(_criteria, signal) {
-    const boards = await fromCompanies<{ jobs: Listing[] }>(
+  search(_criteria, signal) {
+    return fromCompanies(
       companies.ashby,
       (slug) => `https://api.ashbyhq.com/posting-api/job-board/${slug}`,
+      (data: { jobs: Listing[] }, company) => data.jobs.filter((job) => job.isListed !== false).map((job) => toJob(job, company)),
       signal,
     );
-    return boards
-      .flatMap(({ company, data }) => data.jobs.filter((job) => job.isListed !== false).map((job) => toJob(job, company.name)))
-      .filter((job) => isWebUrl(job.url));
   },
 };
