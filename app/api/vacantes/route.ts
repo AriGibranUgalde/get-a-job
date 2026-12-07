@@ -24,6 +24,9 @@ const body = z.object({
 });
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
   const input = body.safeParse(await request.json().catch(() => null));
   if (!input.success) return Response.json({ error: "invalid" }, { status: 400 });
   if (!(await allow("busqueda", clientIp(request)))) {

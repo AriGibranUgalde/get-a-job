@@ -31,10 +31,10 @@ afterEach(() => {
 });
 
 describe("global daily caps", () => {
-  it("stops profile readings for everyone after 15, until the next day", async () => {
+  it("stops profile readings for everyone after 14, until the next day", async () => {
     vi.useFakeTimers({ now: new Date("2026-03-01T10:00:00Z") });
     const store = createStore();
-    for (let i = 0; i < 15; i++) expect(await allow("perfil", `10.0.0.${i}`, store)).toBe(true);
+    for (let i = 0; i < 14; i++) expect(await allow("perfil", `10.0.0.${i}`, store)).toBe(true);
     expect(await allow("perfil", "10.0.1.1", store)).toBe(false);
     vi.setSystemTime(new Date("2026-03-02T10:00:00Z"));
     expect(await allow("perfil", "10.0.1.1", store)).toBe(true);
@@ -42,11 +42,11 @@ describe("global daily caps", () => {
   it("does not count requests already refused for their address", async () => {
     const store = createStore();
     for (let i = 0; i < 40; i++) await allow("perfil", "10.0.0.1", store);
-    for (let i = 0; i < 10; i++) expect(await allow("perfil", `10.0.2.${i}`, store)).toBe(true);
+    for (let i = 0; i < 9; i++) expect(await allow("perfil", `10.0.2.${i}`, store)).toBe(true);
   });
   it("caps AI use for searches without refusing the searches", async () => {
     const store = createStore();
-    for (let i = 0; i < 23; i++) expect(await allowAi("busqueda", store)).toBe(true);
+    for (let i = 0; i < 22; i++) expect(await allowAi("busqueda", store)).toBe(true);
     expect(await allowAi("busqueda", store)).toBe(false);
     expect(await allow("busqueda", "10.0.0.1", store)).toBe(true);
   });

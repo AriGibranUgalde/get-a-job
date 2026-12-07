@@ -5,6 +5,9 @@ import { redactContacts } from "@/lib/cv/redact";
 import { allow, clientIp } from "@/lib/limits";
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
   const body = await request.json().catch(() => null);
   const text = body?.text;
   if (typeof text !== "string" || !text.trim() || text.length > MAX_CHARS) {

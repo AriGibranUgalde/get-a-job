@@ -92,9 +92,9 @@ async function secret(store: Store): Promise<string> {
 }
 
 const DAILY = { perfil: 5, busqueda: 20, traduccion: 3 };
-const DAILY_TOTAL = { perfil: 15, busqueda: 23, traduccion: 3 };
+const DAILY_TOTAL = { perfil: 14, busqueda: 22, traduccion: 3, terminos: 20 };
 
-type Scope = keyof typeof DAILY;
+type Scope = keyof typeof DAILY_TOTAL;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -118,7 +118,7 @@ export async function allowAi(scope: Scope, store?: Store): Promise<boolean> {
   }
 }
 
-export async function allow(scope: Scope, ip: string, store?: Store): Promise<boolean> {
+export async function allow(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<boolean> {
   try {
     const target = store ?? getStore();
     const who = createHmac("sha256", await secret(target)).update(network(ip)).digest("hex");

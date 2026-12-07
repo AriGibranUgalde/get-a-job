@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { chatJson } from "@/lib/ai/groq";
 import { fold } from "@/lib/jobs/normalize";
-import { getStore } from "@/lib/limits";
+import { allowAi, getStore } from "@/lib/limits";
 
 const THIRTY_DAYS = 30 * 86_400;
 
@@ -30,6 +30,7 @@ export async function searchTerms(title: string, country: string): Promise<strin
   try {
     const stored = await getStore().get(key);
     if (stored) return unique([title, ...JSON.parse(stored)]);
+    if (!(await allowAi("terminos"))) return unique([title]);
     const { english, local } = await chatJson({
       name: "terms",
       schema,
