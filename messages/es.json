@@ -47,6 +47,7 @@
   "profile.modesHint": "Si no marcas ninguna, se buscan todas.",
   "profile.country": "País",
   "profile.anyCountry": "Cualquier país",
+  "profile.anyCountryHint": "Las bolsas de empleo generales solo se consultan si eliges un país.",
   "profile.region": "Estado o ciudad",
   "profile.optional": "Opcional.",
   "profile.notice": "Al buscar, este perfil puede enviarse a Groq para puntuar las vacantes.",

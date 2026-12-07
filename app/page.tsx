@@ -8,7 +8,7 @@ import { MachineNotice } from "@/components/MachineNotice";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
-import { draftFromProfile, emptyDraft, searchRequest } from "@/lib/client/profile";
+import { browserCountry, draftFromProfile, emptyDraft, searchRequest } from "@/lib/client/profile";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
 
@@ -24,6 +24,10 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+
+  useEffect(() => {
+    setDraft((current) => ({ ...current, country: browserCountry(navigator.languages) }));
+  }, []);
 
   useEffect(() => {
     if (moved.current) heading.current?.focus();

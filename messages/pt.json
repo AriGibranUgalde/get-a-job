@@ -47,6 +47,7 @@
   "profile.modesHint": "Se não marcar nenhuma, todas são buscadas.",
   "profile.country": "País",
   "profile.anyCountry": "Qualquer país",
+  "profile.anyCountryHint": "Os sites de vagas gerais só são consultados quando você escolhe um país.",
   "profile.region": "Estado ou cidade",
   "profile.optional": "Opcional.",
   "profile.notice": "Ao buscar, este perfil pode ser enviado à Groq para pontuar as vagas.",

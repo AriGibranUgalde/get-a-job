@@ -4,7 +4,7 @@ import { useMemo, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { Loading } from "@/components/Loading";
 import { countryOptions } from "@/lib/client/countries";
-import { WORK_MODES, type Draft } from "@/lib/client/profile";
+import { browserCountry, WORK_MODES, type Draft } from "@/lib/client/profile";
 import type { MessageKey } from "@/lib/i18n";
 
 type Props = { draft: Draft; busy: boolean; onChange: (draft: Draft) => void; onSearch: () => void };
@@ -12,8 +12,9 @@ type Props = { draft: Draft; busy: boolean; onChange: (draft: Draft) => void; on
 export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
   const { locale, t } = useI18n();
   const countries = useMemo(() => countryOptions(locale), [locale]);
+  const local = useMemo(() => browserCountry(navigator.languages), []);
   const set = (patch: Partial<Draft>) => onChange({ ...draft, ...patch });
-  const nearby = [draft.detectedCountry, new Intl.Locale(navigator.language).region, "MX"];
+  const nearby = [draft.detectedCountry, local, "MX"];
   const suggested = countries.filter(({ code }) => nearby.includes(code));
   const option = ({ code, name }: { code: string; name: string }) => <option key={code} value={code}>{name}</option>;
 
@@ -105,11 +106,17 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
             <div className="row">
               <div className="field grow">
                 <label htmlFor="country">{t("profile.country")}</label>
-                <select id="country" value={draft.country} onChange={(event) => set({ country: event.target.value })}>
+                <select
+                  id="country"
+                  value={draft.country}
+                  aria-describedby={draft.country ? undefined : "country-hint"}
+                  onChange={(event) => set({ country: event.target.value })}
+                >
                   <option value="">{t("profile.anyCountry")}</option>
                   <optgroup label={t("profile.suggestedCountries")}>{suggested.map(option)}</optgroup>
                   <optgroup label={t("profile.allCountries")}>{countries.map(option)}</optgroup>
                 </select>
+                {!draft.country && <p id="country-hint" className="hint">{t("profile.anyCountryHint")}</p>}
               </div>
               <div className="field grow">
                 <label htmlFor="region">{t("profile.region")}</label>

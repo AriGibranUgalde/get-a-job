@@ -47,6 +47,7 @@
   "profile.modesHint": "Se non ne selezioni nessuna, si cercano tutte.",
   "profile.country": "Paese",
   "profile.anyCountry": "Qualsiasi Paese",
+  "profile.anyCountryHint": "I portali di lavoro generalisti vengono consultati solo se scegli un Paese.",
   "profile.region": "Regione o città",
   "profile.optional": "Facoltativo.",
   "profile.notice": "Durante la ricerca, questo profilo può essere inviato a Groq per valutare le offerte.",

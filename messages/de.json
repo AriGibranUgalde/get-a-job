@@ -47,6 +47,7 @@
   "profile.modesHint": "Ohne Auswahl wird in allen Modellen gesucht.",
   "profile.country": "Land",
   "profile.anyCountry": "Beliebiges Land",
+  "profile.anyCountryHint": "Allgemeine Jobbörsen werden nur durchsucht, wenn du ein Land auswählst.",
   "profile.region": "Bundesland oder Stadt",
   "profile.optional": "Optional.",
   "profile.notice": "Bei der Suche kann dieses Profil an Groq gesendet werden, um die Stellen zu bewerten.",

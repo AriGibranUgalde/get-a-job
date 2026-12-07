@@ -47,6 +47,7 @@
   "profile.modesHint": "Leave all unchecked to search every mode.",
   "profile.country": "Country",
   "profile.anyCountry": "Any country",
+  "profile.anyCountryHint": "General job boards are only searched when you choose a country.",
   "profile.region": "State or city",
   "profile.optional": "Optional.",
   "profile.notice": "When you search, this profile may be sent to Groq to score the jobs.",

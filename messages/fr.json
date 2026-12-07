@@ -47,6 +47,7 @@
   "profile.modesHint": "Si rien n’est coché, tous les modes sont recherchés.",
   "profile.country": "Pays",
   "profile.anyCountry": "Tous pays",
+  "profile.anyCountryHint": "Les sites d’emploi généralistes ne sont consultés que si vous choisissez un pays.",
   "profile.region": "Région ou ville",
   "profile.optional": "Facultatif.",
   "profile.notice": "Lors de la recherche, ce profil peut être envoyé à Groq pour noter les offres.",

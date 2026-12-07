@@ -20,6 +20,13 @@ describe("searchRequest", () => {
     expect(request.country).toBe("CL");
     expect(request.profile.country).toBe("MX");
   });
+
+  it("keeps the selected country when the CV has none", () => {
+    const profile = { title: "Abogada", relatedTitles: [], yearsExperience: 3, skills: [], languages: [], country: "" };
+    expect(draftFromProfile({ ...emptyDraft, country: "AR" }, profile).country).toBe("AR");
+    expect(draftFromProfile(emptyDraft, profile).country).toBe("");
+    expect(draftFromProfile({ ...emptyDraft, country: "AR" }, { ...profile, country: "CL" }).country).toBe("CL");
+  });
 });
 
 describe("countryOptions", () => {

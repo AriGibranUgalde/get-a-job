@@ -1,3 +1,4 @@
+import { countryOptions } from "@/lib/client/countries";
 import type { Profile, WorkMode } from "@/lib/types";
 
 export const WORK_MODES: WorkMode[] = ["remote", "hybrid", "onsite"];
@@ -36,8 +37,19 @@ export const draftFromProfile = (draft: Draft, profile: Profile): Draft => ({
   skills: profile.skills.join(", "),
   languages: profile.languages.join(", "),
   detectedCountry: profile.country,
-  country: profile.country,
+  country: profile.country || draft.country,
 });
+
+export function browserCountry(languages: readonly string[]): string {
+  const known = new Set(countryOptions("en").map((option) => option.code));
+  for (const tag of languages) {
+    try {
+      const { region } = new Intl.Locale(tag);
+      if (region && known.has(region)) return region;
+    } catch {}
+  }
+  return "MX";
+}
 
 const list = (text: string, max: number) =>
   text.split(/[,;\n،、，]/).map((item) => item.trim().slice(0, 80)).filter(Boolean).slice(0, max);
