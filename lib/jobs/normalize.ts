@@ -49,7 +49,9 @@ function countryNames(): Map<string, string> {
   return map;
 }
 
-export const countryCode = (name: string): string | null => (names ??= countryNames()).get(fold(name)) ?? null;
+export const allCountryNames = (): ReadonlyMap<string, string> => (names ??= countryNames());
+
+export const countryCode = (name: string): string | null => allCountryNames().get(fold(name)) ?? null;
 
 export function modeFromText(text: string): WorkMode | null {
   const folded = fold(text);

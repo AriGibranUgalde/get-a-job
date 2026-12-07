@@ -1,4 +1,5 @@
 import { fold } from "@/lib/jobs/normalize";
+import { placement } from "@/lib/jobs/places";
 import { matchesRegion } from "@/lib/jobs/regions";
 import type { Criteria, Job, RankedJob } from "@/lib/types";
 
@@ -16,7 +17,7 @@ const SEARCHED_BY_REGION = ["Adzuna", "Jooble"];
 export function filterJobs(jobs: Job[], { modes, country, region }: Criteria): Job[] {
   return jobs.filter((job) => {
     if (job.mode && modes.length && !modes.includes(job.mode)) return false;
-    if (country && job.countries.length && !job.countries.includes(country)) return false;
+    if (country && placement(job, country) === "out") return false;
     if (job.mode === "remote" || SEARCHED_BY_REGION.includes(job.source)) return true;
     return matchesRegion(job.location, region, country);
   });
@@ -90,7 +91,7 @@ export function rankLocally(jobs: Job[], { profile, terms, country }: Criteria):
       const titleHits = [...wanted].filter((word) => title.has(word)).length;
       const skillHits = skills.filter((found) => found(raw, text)).length;
       const overYears = job.minYears !== null && job.minYears > profile.yearsExperience;
-      const unknownCountry = Boolean(country) && !job.countries.length;
+      const unknownCountry = Boolean(country) && placement(job, country) === "unknown";
       const weight = titleHits * 3 + Math.min(skillHits, 6) - (overYears ? 4 : 0) - (unknownCountry ? 2 : 0);
       return { job, weight, related: titleHits + skillHits > 0, overYears };
     })

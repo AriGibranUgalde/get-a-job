@@ -52,7 +52,7 @@ const PHRASES: Phrase[] = MEXICAN_STATES.flatMap(([names, abbreviations, cities]
   return [...phrases(names, false), ...phrases(abbreviations, true), ...towns];
 }).sort((a, b) => b.text.length - a.text.length);
 
-function places(text: string): Place[] {
+export function mexicanPlaces(text: string): Phrase[] {
   return text.split(/[,;/|()]| - /).flatMap((segment) => {
     let rest = ` ${fold(segment).replace(/\./g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
     return PHRASES.filter(({ text: phrase, atEnd }) => {
@@ -76,9 +76,9 @@ export function matchesRegion(location: string, region: string, country: string)
   const parts = region.split(/[,;]/).map(fold).filter((part) => part && countryCode(part) === null);
   if (!parts.length || !namesPlace(location)) return true;
   const mexican = country === "MX" || !country;
-  const found = mexican ? places(location) : [];
+  const found: Place[] = mexican ? mexicanPlaces(location) : [];
   return parts.some((part) => {
-    const wanted = mexican ? places(part) : [];
+    const wanted = mexican ? mexicanPlaces(part) : [];
     if (!wanted.length) return mentions(fold(location), part);
     return wanted.some(({ state, city }) => {
       const inState = found.filter((place) => place.state === state);
