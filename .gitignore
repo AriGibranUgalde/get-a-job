@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel/
+.superpowers/
+.claude/
+.obsidian/
+CLAUDE.md
+docs/
