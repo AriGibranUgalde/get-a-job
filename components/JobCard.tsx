@@ -45,17 +45,7 @@ export function JobCard({ job, heading: Heading, note }: Props) {
               <div key={label} className={short ? "wide" : undefined}>
                 <dt>{t(label)}</dt>
                 <dd dir="auto">
-                  {label === "job.source" && value === "Adzuna" ? (
-                    <a
-                      className="adzuna"
-                      href={job.countries.includes("MX") ? "https://www.adzuna.com.mx" : "https://www.adzuna.com"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={t("job.newTab")}
-                    >
-                      Adzuna
-                    </a>
-                  ) : short ? (
+                  {short ? (
                     <details>
                       <summary>{short}</summary>
                       {value}

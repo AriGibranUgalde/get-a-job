@@ -59,7 +59,6 @@ Abre http://localhost:3000.
 | --- | --- | --- |
 | `GROQ_API_KEY` | Perfil, traducción del puesto y puntuación | Perfil manual y orden sin puntuación |
 | `DATA_DIR` | Carpeta para contadores y caché | Todo queda en memoria |
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Fuente Adzuna | No se consulta |
 | `JOOBLE_KEYS` | Fuente Jooble, por país: `{"MX":"clave"}` | No se consulta |
 
 Las demás fuentes no usan clave.
@@ -108,7 +107,6 @@ Cada vacante muestra el nombre de su fuente y enlaza a la publicación original,
 | [Ashby](https://www.ashbyhq.com) | No | API pública de lectura. No dice si terceros pueden mostrar las vacantes. |
 | [Workable](https://www.workable.com) | No | Consulta pública documentada. No dice si terceros pueden mostrar las vacantes. Limita mucho las peticiones. |
 | [Teamtailor](https://www.teamtailor.com) | No | Canal RSS documentado. No dice si terceros pueden mostrar las vacantes. |
-| [Adzuna](https://www.adzuna.com) | Sí | La clave gratuita es de evaluación; publicar puede requerir licencia. Exige su logotipo (mínimo 116 × 23 px); hoy se muestra el nombre en texto enlazado. |
 | [Jooble](https://jooble.org) | Sí | Sin condiciones específicas de la API; la clave se concede para un sitio concreto. |
 
 LinkedIn, Indeed, Computrabajo, OCC Mundial, Workana y Portal del Empleo aparecen solo como enlaces. No se extrae contenido de ellos. Careerjet no se integró porque exige enviarle la IP y el agente de usuario del visitante.
@@ -116,7 +114,7 @@ LinkedIn, Indeed, Computrabajo, OCC Mundial, Workana y Portal del Empleo aparece
 ## Estado y límites conocidos
 
 - No hay una versión publicada y los archivos de despliegue no se han probado en un servidor.
-- Adzuna y Jooble no se han probado con claves reales.
+- Jooble solo se ha probado con una clave de Estados Unidos.
 - Antes de publicar hay que confirmar los permisos abiertos de la tabla.
 - La calidad de las puntuaciones es una estimación del modelo, sin evaluación medida.
 - La cobertura depende de las fuentes: varias se centran en trabajo remoto o tecnológico.

@@ -55,7 +55,7 @@ describe("region filter", () => {
     expect(kept("Jalisco", [...broad, "Monterrey"])).toEqual(broad);
   });
   it("never removes jobs from sources that searched by region", () => {
-    const jobs = [job("Monterrey", "Adzuna"), job("Mérida", "Jooble"), job("Tijuana", "Lever")];
+    const jobs = [job("Monterrey", "Jooble"), job("Mérida", "Jooble"), job("Tijuana", "Lever")];
     expect(filterJobs(jobs, { ...criteria, region: "Jalisco" })).toEqual(jobs.slice(0, 2));
   });
   it("matches other regions literally", () => {

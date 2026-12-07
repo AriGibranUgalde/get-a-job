@@ -12,7 +12,7 @@ export function dedupe(jobs: Job[]): Job[] {
   return [...seen.values()];
 }
 
-const SEARCHED_BY_REGION = ["Adzuna", "Jooble"];
+const SEARCHED_BY_REGION = ["Jooble"];
 
 export function filterJobs(jobs: Job[], { modes, country, region }: Criteria): Job[] {
   return jobs.filter((job) => {

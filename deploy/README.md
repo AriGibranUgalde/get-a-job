@@ -15,7 +15,7 @@ Medido en una Mac con Node 26, solo con los tableros de empresas (Greenhouse, Le
 - Cuenta de Oracle Cloud y un par de claves SSH.
 - Un dominio o subdominio cuyo DNS puedas editar.
 - Clave de Groq, con retención cero de datos activada en la consola de Groq.
-- Opcional: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` y claves de Jooble.
+- Opcional: claves de Jooble.
 - Revisar los permisos pendientes de las fuentes (ver "Fuentes" en el [README](../README.md)).
 
 ## 1. Máquina
@@ -121,8 +121,6 @@ Contenido, con tus valores. Omite las líneas de lo que no tengas:
 
 ```
 GROQ_API_KEY=clave
-ADZUNA_APP_ID=identificador
-ADZUNA_APP_KEY=clave
 JOOBLE_KEYS='{"MX":"clave"}'
 ```
 

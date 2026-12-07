@@ -829,18 +829,6 @@ dl .wide {
   font-size: 0.875rem;
 }
 
-.adzuna {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: max(7.25rem, 116px);
-  min-block-size: max(1.75rem, 23px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
 .score {
   align-self: flex-start;
   padding-inline: 0.5rem;

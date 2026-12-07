@@ -111,7 +111,7 @@
   "privacy.interface": "Translations of this site's own text into other languages, which contain nothing about you.",
   "privacy.sourcesTitle": "What job sources receive",
   "privacy.sourcesIntro": "Our server makes these queries, not your browser. The job title may also be sent translated into English and the language of the country.",
-  "privacy.sourcesPlace": "Adzuna and Jooble, in the countries where they are queried, receive the job title, country and state or city. Himalayas receives the job title and country.",
+  "privacy.sourcesPlace": "Jooble, in the countries where it is queried, receives the job title, country and state or city. Himalayas receives the job title and country.",
   "privacy.sourcesTitleOnly": "Get on Board and Jobicy receive the job title only.",
   "privacy.sourcesNone": "Greenhouse, Lever, Ashby, Workable and Teamtailor are asked for the job lists of a fixed set of companies: they receive nothing about your search.",
   "privacy.sourcesLinks": "Links to other sites, such as LinkedIn, can carry the job title and place. These are sent only if you open them.",

@@ -1,4 +1,3 @@
-import { adzuna } from "@/lib/sources/adzuna";
 import { ashby } from "@/lib/sources/ashby";
 import { getonbrd } from "@/lib/sources/getonbrd";
 import { greenhouse } from "@/lib/sources/greenhouse";
@@ -10,4 +9,4 @@ import { teamtailor } from "@/lib/sources/teamtailor";
 import { workable } from "@/lib/sources/workable";
 import type { Source } from "@/lib/types";
 
-export const sources: Source[] = [adzuna, jooble, getonbrd, greenhouse, lever, ashby, workable, teamtailor, himalayas, jobicy];
+export const sources: Source[] = [jooble, getonbrd, greenhouse, lever, ashby, workable, teamtailor, himalayas, jobicy];
