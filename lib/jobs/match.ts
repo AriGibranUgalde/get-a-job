@@ -1,4 +1,5 @@
-import { countryCode, fold } from "@/lib/jobs/normalize";
+import { fold } from "@/lib/jobs/normalize";
+import { matchesRegion } from "@/lib/jobs/regions";
 import type { Criteria, Job, RankedJob } from "@/lib/types";
 
 export function dedupe(jobs: Job[]): Job[] {
@@ -10,15 +11,14 @@ export function dedupe(jobs: Job[]): Job[] {
   return [...seen.values()];
 }
 
-const namesPlace = (location: string) =>
-  location.split(/[,;]/).some((part) => part.trim() && countryCode(part) === null);
+const SEARCHED_BY_REGION = ["Adzuna", "Jooble"];
 
 export function filterJobs(jobs: Job[], { modes, country, region }: Criteria): Job[] {
   return jobs.filter((job) => {
     if (job.mode && modes.length && !modes.includes(job.mode)) return false;
     if (country && job.countries.length && !job.countries.includes(country)) return false;
-    if (!region.trim() || job.mode === "remote" || !namesPlace(job.location)) return true;
-    return fold(job.location).includes(fold(region));
+    if (job.mode === "remote" || SEARCHED_BY_REGION.includes(job.source)) return true;
+    return matchesRegion(job.location, region, country);
   });
 }
 

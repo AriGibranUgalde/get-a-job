@@ -16,6 +16,7 @@ type Listing = {
 function toJob(listing: Listing): Job {
   const description = stripHtml(listing.description ?? "");
   const places = listing.locationRestrictions ?? [];
+  const codes = places.map(countryCode).filter((code) => code !== null);
   return {
     id: `himalayas:${listing.guid}`,
     source: "Himalayas",
@@ -23,7 +24,7 @@ function toJob(listing: Listing): Job {
     company: listing.companyName,
     url: listing.applicationLink,
     location: places.join(", "),
-    countries: places.map(countryCode).filter((code) => code !== null),
+    countries: codes.length === places.length ? codes : [],
     mode: "remote",
     minYears: extractMinYears(description),
     publishedAt: listing.pubDate ? new Date(listing.pubDate * 1000).toISOString() : null,
