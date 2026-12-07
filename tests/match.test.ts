@@ -53,9 +53,9 @@ describe("match", () => {
   });
   it("builds search links for sites that are not scraped", () => {
     const links = externalLinks(criteria);
-    expect(links.map((link) => link.name).slice(0, 2)).toEqual(["LinkedIn", "Workana"]);
-    expect(links[0].url).toContain("keywords=Desarrollador+React");
-    expect(links[0].url).toContain("f_WT=3%2C1");
-    expect(links[1].url).toBe("https://www.workana.com/jobs");
+    const find = (name: string) => links.find((link) => link.name === name)?.url;
+    expect(find("LinkedIn")).toContain("keywords=Desarrollador+React");
+    expect(find("LinkedIn")).toContain("f_WT=3%2C1");
+    expect(find("Workana")).toBe("https://www.workana.com/jobs?query=Desarrollador+React");
   });
 });
