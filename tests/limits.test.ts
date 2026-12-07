@@ -1,4 +1,5 @@
-import { mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,8 +12,16 @@ describe("limits", () => {
     expect(await allow("perfil", "1.1.1.1", store)).toBe(false);
     expect(await allow("perfil", "2.2.2.2", store)).toBe(true);
   });
+  it("does not keep a plain hash of the address", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "store-"));
+    await allow("perfil", "1.2.3.4", createStore(dir));
+    const saved = readFileSync(join(dir, "store.json"), "utf8");
+    expect(saved).not.toContain("1.2.3.4");
+    expect(saved).not.toContain(createHash("sha256").update("1.2.3.4").digest("hex"));
+  });
   it("denies when the store fails", async () => {
-    const broken = { incr: () => Promise.reject(new Error("disk")) } as unknown as Store;
+    const fail = () => Promise.reject(new Error("disk"));
+    const broken: Store = { incr: fail, get: fail, set: fail };
     expect(await allow("perfil", "3.3.3.3", broken)).toBe(false);
   });
   it("keeps data on disk across restarts", async () => {

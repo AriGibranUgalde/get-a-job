@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -61,13 +61,22 @@ export function getStore(): Store {
   return (shared ??= createStore(process.env.DATA_DIR || undefined));
 }
 
+async function secret(store: Store): Promise<string> {
+  const stored = await store.get("secret");
+  if (stored) return stored;
+  const created = randomBytes(32).toString("hex");
+  await store.set("secret", created);
+  return created;
+}
+
 const DAILY = { perfil: 5, busqueda: 20, traduccion: 3 };
 
 export async function allow(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<boolean> {
   const day = new Date().toISOString().slice(0, 10);
-  const who = createHash("sha256").update(ip).digest("hex");
   try {
-    return (await (store ?? getStore()).incr(`${scope}:${day}:${who}`, 86_400)) <= DAILY[scope];
+    const target = store ?? getStore();
+    const who = createHmac("sha256", await secret(target)).update(ip).digest("hex");
+    return (await target.incr(`${scope}:${day}:${who}`, 86_400)) <= DAILY[scope];
   } catch {
     return false;
   }
