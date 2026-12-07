@@ -1,0 +1,34 @@
+{
+  "lever": [
+    { "slug": "ciandt", "name": "CI&T" },
+    { "slug": "jumpcloud", "name": "JumpCloud" },
+    { "slug": "tryjeeves", "name": "Jeeves" },
+    { "slug": "tala", "name": "Tala" },
+    { "slug": "neon", "name": "Neon" },
+    { "slug": "xepelin", "name": "Xepelin" },
+    { "slug": "kavak", "name": "Kavak" },
+    { "slug": "toptal", "name": "Toptal" },
+    { "slug": "nium", "name": "Nium" },
+    { "slug": "anchorage", "name": "Anchorage Digital" },
+    { "slug": "spotify", "name": "Spotify" },
+    { "slug": "sysdig", "name": "Sysdig" },
+    { "slug": "arcadia", "name": "Arcadia" }
+  ],
+  "ashby": [
+    { "slug": "addi", "name": "Addi" },
+    { "slug": "simetrik", "name": "Simetrik" },
+    { "slug": "oyster", "name": "Oyster" },
+    { "slug": "elevenlabs", "name": "ElevenLabs" },
+    { "slug": "kraken.com", "name": "Kraken" },
+    { "slug": "mural", "name": "Mural" },
+    { "slug": "testgorilla", "name": "TestGorilla" },
+    { "slug": "tremendous", "name": "Tremendous" },
+    { "slug": "supabase", "name": "Supabase" },
+    { "slug": "posthog", "name": "PostHog" },
+    { "slug": "zapier", "name": "Zapier" },
+    { "slug": "linear", "name": "Linear" },
+    { "slug": "docker", "name": "Docker" },
+    { "slug": "n8n", "name": "n8n" },
+    { "slug": "sentry", "name": "Sentry" }
+  ]
+}
