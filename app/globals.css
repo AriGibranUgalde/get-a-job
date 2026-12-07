@@ -96,6 +96,44 @@ h1:focus {
   font-weight: 800;
 }
 
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.language select {
+  inline-size: auto;
+  max-inline-size: 12rem;
+  min-block-size: 2.75rem;
+}
+
+.policy {
+  max-inline-size: 48rem;
+}
+
+.policy section + section {
+  border-block-start: 1px solid var(--rule);
+}
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem var(--gap);
+  margin-block-start: clamp(2rem, 5vw, 3.5rem);
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+h1:dir(rtl),
+.brand:dir(rtl) {
+  letter-spacing: normal;
+}
+
 .brand svg {
   inline-size: 2rem;
   block-size: 2rem;

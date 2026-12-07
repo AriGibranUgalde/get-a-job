@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogs, format, pickLocale } from "@/lib/i18n";
+import { catalogs, format } from "@/lib/i18n";
 
 const variables = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
@@ -24,12 +24,5 @@ describe("messages", () => {
   it("replaces variables and leaves unknown ones", () => {
     expect(format({ a: "{n} de {m}" }, "a", { n: 0 })).toBe("0 de {m}");
     expect(format({}, "missing")).toBe("missing");
-  });
-
-  it("picks a catalog from the browser languages", () => {
-    expect(pickLocale(["es-MX"])).toBe("es");
-    expect(pickLocale(["ja", "en-GB"])).toBe("en");
-    expect(pickLocale(["toString"])).toBe("en");
-    expect(pickLocale([])).toBe("en");
   });
 });

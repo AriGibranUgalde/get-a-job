@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Bar } from "@/components/Bar";
 import { CvUpload } from "@/components/CvUpload";
 import { useI18n } from "@/components/I18nProvider";
+import { MachineNotice } from "@/components/MachineNotice";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
@@ -65,14 +67,7 @@ export default function Home() {
   return (
     <main>
       <header className="top">
-        <p className="brand">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path className="paper" d="M6 3h14l6 6v20H6z" />
-            <path className="mark" d="M10 13h12v6H10z" />
-            <path className="ink" d="M10 10h7M10 16h12M10 23h12" />
-          </svg>
-          {t("app.name")}
-        </p>
+        <Bar />
         <nav aria-label={t("steps.label")}>
           <ol className="steps">
             {STEPS.map((name) => (
@@ -107,6 +102,10 @@ export default function Home() {
           {step === "results" && response && <Results response={response} />}
         </div>
       </div>
+      <footer className="site-foot">
+        <a href="/privacidad" target="_blank" title={t("job.newTab")}>{t("privacy.link")}</a>
+        <MachineNotice />
+      </footer>
     </main>
   );
 }
