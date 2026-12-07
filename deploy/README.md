@@ -8,7 +8,7 @@ Sustituye `example.com` por tu dominio e `IP_PUBLICA` por la IP de tu máquina. 
 
 Usa una máquina con 2 GB de RAM como mínimo. La micro AMD de Always Free (`VM.Standard.E2.1.Micro`, 1 GB) no es suficiente; usa Ampere A1 (`VM.Standard.A1.Flex`).
 
-Medido en una Mac con Node 26, solo con los tableros de empresas (Greenhouse, Lever y Ashby; unos 5000 empleos y 66 MB de descarga): el proceso llega a entre 360 y 470 MB durante una búsqueda sin caché y se queda entre 210 y 340 MB después. A eso se suman Next.js, las demás fuentes, el sistema, Caddy y la compilación del paso 9, que corre en la misma máquina. Los 2 GB son un margen estimado: no se ha probado en una máquina de OCI.
+Medido en una Mac con Node 26, solo con los tableros de empresas (Greenhouse, Lever y Ashby; unos 5000 empleos y 66 MB de descarga): el proceso llega a entre 360 y 470 MB durante una búsqueda sin caché y se queda entre 210 y 340 MB después. Con Workable y Teamtailor añadidos, el pico medido de las bolsas de empresas fue de entre 440 y 500 MB. A eso se suman Next.js, las demás fuentes, el sistema, Caddy y la compilación del paso 9, que corre en la misma máquina. Los 2 GB son un margen estimado: no se ha probado en una máquina de OCI.
 
 ## Antes de empezar
 

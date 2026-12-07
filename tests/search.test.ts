@@ -99,7 +99,7 @@ describe("search", () => {
     sources.splice(0, 1, broken("Uno"), broken("Dos"));
     const allFail = await search(input);
     expect(allFail.jobs).toEqual([]);
-    expect(allFail.links.length).toBe(6);
+    expect(allFail.links.length).toBe(8);
     expect(allFail.warnings).toEqual([
       { code: "source_failed", detail: "Uno" },
       { code: "source_failed", detail: "Dos" },

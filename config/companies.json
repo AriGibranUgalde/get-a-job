@@ -63,6 +63,22 @@
     {
       "slug": "duolingo",
       "name": "Duolingo"
+    },
+    {
+      "slug": "platacard",
+      "name": "Plata Card"
+    },
+    {
+      "slug": "clara",
+      "name": "Clara"
+    },
+    {
+      "slug": "sezzle",
+      "name": "Sezzle"
+    },
+    {
+      "slug": "onenergy",
+      "name": "ON.energy"
     }
   ]
 }

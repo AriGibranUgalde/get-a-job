@@ -12,7 +12,10 @@
     { "slug": "anchorage", "name": "Anchorage Digital" },
     { "slug": "spotify", "name": "Spotify" },
     { "slug": "sysdig", "name": "Sysdig" },
-    { "slug": "arcadia", "name": "Arcadia" }
+    { "slug": "arcadia", "name": "Arcadia" },
+    { "slug": "despegar", "name": "Despegar" },
+    { "slug": "emma-sleep", "name": "Emma Sleep" },
+    { "slug": "payjoy", "name": "PayJoy" }
   ],
   "ashby": [
     { "slug": "addi", "name": "Addi" },
@@ -29,6 +32,28 @@
     { "slug": "linear", "name": "Linear" },
     { "slug": "docker", "name": "Docker" },
     { "slug": "n8n", "name": "n8n" },
-    { "slug": "sentry", "name": "Sentry" }
+    { "slug": "sentry", "name": "Sentry" },
+    { "slug": "kueski", "name": "Kueski" },
+    { "slug": "aplazo", "name": "Aplazo" },
+    { "slug": "nubank", "name": "Nu" },
+    { "slug": "skydropx", "name": "Skydropx" }
+  ],
+  "workable": [
+    { "slug": "alten-mexico-1", "name": "ALTEN México" },
+    { "slug": "lago-1", "name": "Lago" },
+    { "slug": "corporativolumston", "name": "Corporativo Lumston" }
+  ],
+  "teamtailor": [
+    { "slug": "saluddigna.na", "name": "Salud Digna" },
+    { "slug": "jvalle", "name": "Jugos del Valle - Santa Clara" },
+    { "slug": "qualacompany", "name": "Quala" },
+    { "slug": "orbia", "name": "Orbia" },
+    { "slug": "fantasiasmiguel", "name": "Fantasías Miguel" },
+    { "slug": "gxologisticsinc", "name": "GXO" },
+    { "slug": "covalto", "name": "Banco Covalto" },
+    { "slug": "bradescardmexico.na", "name": "BradesCard México" },
+    { "slug": "citrofrut.na", "name": "Citrofrut" },
+    { "slug": "air.na", "name": "SERVUS" },
+    { "slug": "construccionsrubau", "name": "Construcciones Rubau" }
   ]
 }

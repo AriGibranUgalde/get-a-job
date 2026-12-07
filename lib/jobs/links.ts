@@ -38,6 +38,12 @@ export function externalLinks({ terms, profile, modes, country, region }: Criter
   if (!country || INDEED.has(country)) {
     links.push({ name: "Indeed", url: `https://${INDEED_HOST[country] ?? country.toLowerCase()}.indeed.com/` });
   }
-  if (country === "MX") links.push({ name: "Portal del Empleo", url: "https://www.empleo.gob.mx/" });
+  if (country === "MX") {
+    links.push(
+      { name: "Portal del Empleo", url: "https://www.empleo.gob.mx/" },
+      { name: "Bumeran", url: "https://www.bumeran.com.mx/empleos.html" },
+      { name: "Talenteca", url: "https://www.talenteca.com/" },
+    );
+  }
   return links;
 }

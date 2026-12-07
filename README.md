@@ -33,7 +33,7 @@ perfil editable           --->  /api/vacantes  ---------------->  fuentes en par
 | `lib/sources/` | Un archivo por fuente |
 | `lib/jobs/` | Normalización, filtro, orden y enlaces externos |
 | `lib/limits.ts` | Límites por IP y almacén en archivo |
-| `config/` | Empresas consultadas en Greenhouse, Lever y Ashby |
+| `config/` | Empresas consultadas en Greenhouse, Lever, Ashby, Workable y Teamtailor |
 | `messages/` | Textos de la interfaz |
 
 Next.js (App Router), React, TypeScript, `zod` y `pdfjs-dist`. Modelo `openai/gpt-oss-120b` en Groq.
@@ -106,6 +106,8 @@ Cada vacante muestra el nombre de su fuente y enlaza a la publicación original,
 | [Greenhouse](https://www.greenhouse.com) | No | API pública de lectura. No dice si terceros pueden mostrar las vacantes. |
 | [Lever](https://www.lever.co) | No | API pública de lectura. No autoriza expresamente mostrarlas en otro sitio. |
 | [Ashby](https://www.ashbyhq.com) | No | API pública de lectura. No dice si terceros pueden mostrar las vacantes. |
+| [Workable](https://www.workable.com) | No | Consulta pública documentada. No dice si terceros pueden mostrar las vacantes. Limita mucho las peticiones. |
+| [Teamtailor](https://www.teamtailor.com) | No | Canal RSS documentado. No dice si terceros pueden mostrar las vacantes. |
 | [Adzuna](https://www.adzuna.com) | Sí | La clave gratuita es de evaluación; publicar puede requerir licencia. Exige su logotipo (mínimo 116 × 23 px); hoy se muestra el nombre en texto enlazado. |
 | [Jooble](https://jooble.org) | Sí | Sin condiciones específicas de la API; la clave se concede para un sitio concreto. |
 

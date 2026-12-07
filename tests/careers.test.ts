@@ -75,12 +75,14 @@ const url = (name: string, over: Partial<Criteria>, title = "Abogado(a) laboral"
 
 describe("links by country", () => {
   it("offers the Mexican job sites", () => {
-    expect(names({ country: "MX" })).toEqual(["LinkedIn", "Workana", "OCC Mundial", "Computrabajo", "Indeed", "Portal del Empleo"]);
+    expect(names({ country: "MX" })).toEqual(["LinkedIn", "Workana", "OCC Mundial", "Computrabajo", "Indeed", "Portal del Empleo", "Bumeran", "Talenteca"]);
     const mx = { country: "MX", region: "Nuevo León" };
     expect(url("OCC Mundial", mx)).toBe("https://www.occ.com.mx/empleos/de-abogado-laboral/");
     expect(url("Computrabajo", mx)).toBe("https://mx.computrabajo.com/trabajo-de-abogado-laboral-en-nuevo-leon");
     expect(url("Indeed", mx)).toBe("https://mx.indeed.com/");
     expect(url("Portal del Empleo", mx)).toBe("https://www.empleo.gob.mx/");
+    expect(url("Bumeran", mx)).toBe("https://www.bumeran.com.mx/empleos.html");
+    expect(url("Talenteca", mx)).toBe("https://www.talenteca.com/");
   });
   it("uses the country domain where there is one", () => {
     expect(names({ country: "CO" })).toEqual(["LinkedIn", "Workana", "Computrabajo", "Indeed"]);
