@@ -25,7 +25,7 @@ function parse(text: string | null): unknown {
   }
 }
 
-async function translate(code: string, ip: string): Promise<Translation> {
+async function translate(code: string, ip: string, mayTranslate: boolean): Promise<Translation> {
   const entries = Object.entries(catalogs.en);
   const messages: Messages = {};
   let charged = false;
@@ -36,7 +36,7 @@ async function translate(code: string, ip: string): Promise<Translation> {
       const key = `i18n:${code}:${VERSION}:${start}`;
       let block = parse(await store.get(key));
       if (!validTranslation(base, block)) {
-        if (!charged && !(await allow("traduccion", ip, store))) return ENGLISH;
+        if (!charged && !(mayTranslate && (await allow("traduccion", ip, store)))) return ENGLISH;
         charged = true;
         block = await chatJson({
           name: "translation",
@@ -56,10 +56,11 @@ async function translate(code: string, ip: string): Promise<Translation> {
   return { messages, code, machine: true };
 }
 
-export async function getMessages(code: string, ip: string): Promise<Translation> {
+export async function getMessages(code: string, ip: string, mayTranslate = true): Promise<Translation> {
   if (isBundled(code)) return { messages: catalogs[code], code, machine: false };
   if (!isLanguage(code)) return ENGLISH;
-  const running = pending.get(code) ?? translate(code, ip).finally(() => pending.delete(code));
+  if (!mayTranslate) return translate(code, ip, false);
+  const running = pending.get(code) ?? translate(code, ip, true).finally(() => pending.delete(code));
   pending.set(code, running);
   return running;
 }

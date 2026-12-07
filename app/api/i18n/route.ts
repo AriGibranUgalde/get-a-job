@@ -3,5 +3,6 @@ import { clientIp } from "@/lib/limits";
 
 export async function GET(request: Request) {
   const code = new URL(request.url).searchParams.get("lang") ?? "";
-  return Response.json(await getMessages(code, clientIp(request)));
+  const mayTranslate = request.headers.get("sec-fetch-site") !== "cross-site";
+  return Response.json(await getMessages(code, clientIp(request), mayTranslate));
 }

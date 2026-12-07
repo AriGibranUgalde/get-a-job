@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { isIPv6 } from "node:net";
 import { join } from "node:path";
 
 export type Store = {
@@ -29,13 +30,34 @@ export function createStore(dir?: string): Store {
     return entry && (entry.expires === null || entry.expires > Date.now()) ? entry : null;
   };
 
-  const save = (key: string, value: string, expires: number | null) => {
-    entries.set(key, { value, expires });
-    if (!file) return;
+  const prune = () => {
+    const before = entries.size;
     for (const stored of entries.keys()) if (!live(stored)) entries.delete(stored);
+    return entries.size < before;
+  };
+
+  const write = () => {
+    if (!file) return;
     writeFileSync(`${file}.tmp`, JSON.stringify(Object.fromEntries(entries)));
     renameSync(`${file}.tmp`, file);
   };
+
+  const save = (key: string, value: string, expires: number | null) => {
+    entries.set(key, { value, expires });
+    prune();
+    write();
+  };
+
+  const sweep = () => {
+    try {
+      if (prune()) write();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  sweep();
+  setInterval(sweep, 3_600_000).unref();
 
   const expiry = (ttl?: number) => (ttl === undefined ? null : Date.now() + ttl * 1000);
 
@@ -70,13 +92,38 @@ async function secret(store: Store): Promise<string> {
 }
 
 const DAILY = { perfil: 5, busqueda: 20, traduccion: 3 };
+const DAILY_TOTAL = { perfil: 15, busqueda: 23, traduccion: 3 };
 
-export async function allow(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<boolean> {
-  const day = new Date().toISOString().slice(0, 10);
+type Scope = keyof typeof DAILY;
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function network(ip: string): string {
+  const address = ip.split("%")[0];
+  if (!isIPv6(address)) return ip;
+  const [head, tail] = new URL(`http://[${address}]`).hostname
+    .slice(1, -1)
+    .split("::")
+    .map((part) => (part ? part.split(":") : []));
+  const groups = tail ? [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail] : head;
+  const mapped = groups.slice(0, 6).join(":") === "0:0:0:0:0:ffff";
+  return (mapped ? groups.slice(6) : groups.slice(0, 4)).join(":");
+}
+
+export async function allowAi(scope: Scope, store?: Store): Promise<boolean> {
+  try {
+    return (await (store ?? getStore()).incr(`${scope}:${today()}:all`, 86_400)) <= DAILY_TOTAL[scope];
+  } catch {
+    return false;
+  }
+}
+
+export async function allow(scope: Scope, ip: string, store?: Store): Promise<boolean> {
   try {
     const target = store ?? getStore();
-    const who = createHmac("sha256", await secret(target)).update(ip).digest("hex");
-    return (await target.incr(`${scope}:${day}:${who}`, 86_400)) <= DAILY[scope];
+    const who = createHmac("sha256", await secret(target)).update(network(ip)).digest("hex");
+    if ((await target.incr(`${scope}:${today()}:${who}`, 86_400)) > DAILY[scope]) return false;
+    return scope === "busqueda" || (await allowAi(scope, target));
   } catch {
     return false;
   }

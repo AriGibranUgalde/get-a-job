@@ -4,6 +4,7 @@ import { searchTerms } from "@/lib/ai/terms";
 import { externalLinks } from "@/lib/jobs/links";
 import { dedupe, filterJobs, rankLocally } from "@/lib/jobs/match";
 import { runSources } from "@/lib/jobs/run";
+import { allowAi } from "@/lib/limits";
 import { sources } from "@/lib/sources";
 import type { Criteria, SearchResponse, Warning } from "@/lib/types";
 
@@ -14,7 +15,9 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
   const { jobs, failed } = await runSources(sources, criteria);
   const warnings: Warning[] = failed.map((detail) => ({ code: "source_failed", detail }));
   let ranked = rankLocally(filterJobs(dedupe(jobs), criteria), criteria);
-  if (ranked.length) {
+  if (ranked.length && !(await allowAi("busqueda"))) {
+    warnings.push({ code: "ai_unavailable", detail: "quota" });
+  } else if (ranked.length) {
     try {
       const scores = new Map((await scoreJobs(criteria.profile, ranked, criteria.locale)).map((entry) => [entry.id, entry]));
       ranked = ranked
