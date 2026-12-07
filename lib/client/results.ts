@@ -1,0 +1,16 @@
+import type { RankedJob } from "@/lib/types";
+
+export const SCORED_LIMIT = 12;
+export const PAGE_SIZE = 20;
+
+export const groupJobs = (jobs: RankedJob[]) => ({
+  rated: jobs.filter((job) => job.score !== null),
+  unrated: jobs.filter((job) => job.score === null),
+});
+
+export function preview(text: string, max = 80): string | null {
+  if (text.length <= max) return null;
+  const head = text.slice(0, max + 1);
+  const cut = Math.max(...[",", ";", "|", "/"].map((separator) => head.lastIndexOf(separator)));
+  return `${text.slice(0, cut > 0 ? cut : max).trim()}…`;
+}
