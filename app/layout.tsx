@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import type { ReactNode } from "react";
+import { I18nProvider } from "@/components/I18nProvider";
+import es from "@/messages/es.json";
+import "./globals.css";
+
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-body" });
+const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-display" });
+
+export const metadata: Metadata = { title: es["app.name"], description: es["app.description"] };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es" className={`${body.variable} ${display.variable}`}>
+      <body>
+        <I18nProvider>{children}</I18nProvider>
+      </body>
+    </html>
+  );
+}
