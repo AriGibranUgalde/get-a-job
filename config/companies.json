@@ -1,0 +1,68 @@
+{
+  "greenhouse": [
+    {
+      "slug": "gitlab",
+      "name": "GitLab"
+    },
+    {
+      "slug": "wizeline",
+      "name": "Wizeline"
+    },
+    {
+      "slug": "stripe",
+      "name": "Stripe"
+    },
+    {
+      "slug": "airbnb",
+      "name": "Airbnb"
+    },
+    {
+      "slug": "dropbox",
+      "name": "Dropbox"
+    },
+    {
+      "slug": "figma",
+      "name": "Figma"
+    },
+    {
+      "slug": "cloudflare",
+      "name": "Cloudflare"
+    },
+    {
+      "slug": "mongodb",
+      "name": "MongoDB"
+    },
+    {
+      "slug": "elastic",
+      "name": "Elastic"
+    },
+    {
+      "slug": "twilio",
+      "name": "Twilio"
+    },
+    {
+      "slug": "datadog",
+      "name": "Datadog"
+    },
+    {
+      "slug": "encora10",
+      "name": "Encora"
+    },
+    {
+      "slug": "canonical",
+      "name": "Canonical"
+    },
+    {
+      "slug": "wikimedia",
+      "name": "Wikimedia"
+    },
+    {
+      "slug": "grafanalabs",
+      "name": "Grafana Labs"
+    },
+    {
+      "slug": "duolingo",
+      "name": "Duolingo"
+    }
+  ]
+}
