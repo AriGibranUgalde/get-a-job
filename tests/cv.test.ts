@@ -14,6 +14,15 @@ describe("redactContacts", () => {
     const text = "Backend 2018 - 2022, 01/2019 – 03/2021, 2015-2018 2019-2020";
     expect(redactContacts(text)).toBe(text);
   });
+  it("keeps employment dates in other formats", () => {
+    for (const text of ["Analista (2019 - 2021)", "(2015-2019)", "03.2019 - 05.2021", "2019-01 - 2021-05", "(01/2019 - 12/2020)"]) {
+      expect(redactContacts(text)).toBe(text);
+    }
+  });
+  it("removes phones written with other separators and social links", () => {
+    const text = redactContacts("55\u20131234\u20135678 044/55/1234/5678 55\u00a01234\u00a05678 instagram.com/ana (55) 1234-5678");
+    expect(text).not.toMatch(/1234|5678|instagram/);
+  });
   it("keeps technology names with dots", () => {
     expect(redactContacts("Node.js y ASP.NET")).toBe("Node.js y ASP.NET");
   });
