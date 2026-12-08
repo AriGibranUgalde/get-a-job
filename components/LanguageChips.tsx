@@ -31,36 +31,45 @@ export function LanguageChips({ chosen, onChange }: Props) {
   return (
     <div className="field">
       <label id="languages-label" htmlFor="languages">{t("profile.languages")}</label>
-      {chosen.length > 0 && (
-        <ul className="tags">
-          {chosen.map((name) => (
-            <li key={name}>
-              <span dir="auto">{name}</span>
-              <button type="button" aria-label={t("languages.remove", { name })} title={t("languages.remove", { name })} onClick={() => remove(name)}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="m4 4 8 8M12 4l-8 8" />
-                </svg>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Combobox
-        id="languages"
-        value={text}
-        options={options}
-        autoSelect
-        maxLength={80}
-        aria-describedby={full ? "languages-hint" : undefined}
-        onType={setText}
-        onPick={add}
-        onBlur={() => {
-          if (!typed) return;
-          const next = leaveLanguage(chosen, typed, locale);
-          if (next !== chosen) onChange(next);
-          setText("");
+      <div
+        className="token-field"
+        onMouseDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          document.getElementById("languages")?.focus();
         }}
-      />
+      >
+        {chosen.length > 0 && (
+          <ul className="tags">
+            {chosen.map((name) => (
+              <li key={name}>
+                <span dir="auto">{name}</span>
+                <button type="button" aria-label={t("languages.remove", { name })} title={t("languages.remove", { name })} onClick={() => remove(name)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m4 4 8 8M12 4l-8 8" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Combobox
+          id="languages"
+          value={text}
+          options={options}
+          autoSelect
+          maxLength={80}
+          aria-describedby={full ? "languages-hint" : undefined}
+          onType={setText}
+          onPick={add}
+          onBlur={() => {
+            if (!typed) return;
+            const next = leaveLanguage(chosen, typed, locale);
+            if (next !== chosen) onChange(next);
+            setText("");
+          }}
+        />
+      </div>
       {full && <p id="languages-hint" className="hint">{t("languages.max", { n: MAX_LANGUAGES })}</p>}
     </div>
   );

@@ -331,6 +331,7 @@ describe("profile fields", () => {
     await type("languages", "ingles", Key.ENTER);
     await type("languages", "English", Key.ENTER);
     await type("languages", "Zapoteco", Key.ENTER);
+    expect(await driver.findElements(By.css(".token-field > .tags li"))).toHaveLength(2);
     await click(driver, "search");
     await find(driver, "external-links");
 
