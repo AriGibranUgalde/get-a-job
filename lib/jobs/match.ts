@@ -73,10 +73,21 @@ function skillMatcher(skill: string) {
   const name = skill.trim();
   if (name.length === 2) {
     const exact = [name, name.toUpperCase()].filter((form) => form !== form.toLowerCase());
-    return (raw: string) => exact.some((form) => mentions(raw, form));
+    return (raw: string) => exact.some((form) => raw.includes(form) && mentions(raw, form));
   }
   const phrase = words(name).join(" ");
-  return (_raw: string, stemmed: string) => phrase.length > 1 && mentions(stemmed, phrase);
+  return (_raw: string, stemmed: string) => phrase.length > 1 && stemmed.includes(phrase) && mentions(stemmed, phrase);
+}
+
+const prepared = new WeakMap<Job, { title: Set<string>; text: string }>();
+
+function prepare(job: Job) {
+  let ready = prepared.get(job);
+  if (!ready) {
+    ready = { title: new Set(words(job.title)), text: words(`${job.title} ${job.description}`).join(" ") };
+    prepared.set(job, ready);
+  }
+  return ready;
 }
 
 export function rankLocally(jobs: Job[], { profile, terms, country }: Criteria): RankedJob[] {
@@ -85,9 +96,8 @@ export function rankLocally(jobs: Job[], { profile, terms, country }: Criteria):
 
   return jobs
     .map((job) => {
-      const title = new Set(words(job.title));
+      const { title, text } = prepare(job);
       const raw = `${job.title} ${job.description}`;
-      const text = words(raw).join(" ");
       const titleHits = [...wanted].filter((word) => title.has(word)).length;
       const skillHits = skills.filter((found) => found(raw, text)).length;
       const overYears = job.minYears !== null && job.minYears > profile.yearsExperience;
