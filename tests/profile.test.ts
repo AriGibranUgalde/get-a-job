@@ -32,6 +32,15 @@ describe("profile", () => {
     chatJson.mockResolvedValue({ ...raw, yearsExperience: 90, country: "mx" });
     expect(await readProfile("cv")).toMatchObject({ yearsExperience: 60, country: "MX" });
   });
+  it("tells the model the date of each reading", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    for (const day of ["2031-01-01", "2031-01-02"]) {
+      vi.setSystemTime(new Date(`${day}T12:00:00Z`));
+      await readProfile("cv");
+      expect(chatJson.mock.lastCall?.[0].system).toContain(`Today is ${day}.`);
+    }
+    vi.useRealTimers();
+  });
   it("redacts again on the server", async () => {
     await send("ana@correo.com contadora", "5.0.0.1");
     expect(chatJson.mock.calls[0][0].user).not.toContain("correo");
