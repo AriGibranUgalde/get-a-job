@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { CvPreview } from "@/components/CvPreview";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivacyLink } from "@/components/PrivacyLink";
+import { validateCvFile } from "@/lib/cv/pdf";
 
 type Props = { busy: boolean; onAnalyze: (file: File) => void; onManual: () => void };
 
@@ -34,6 +36,7 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
           onDrop={() => setOver(false)}
         />
         <label htmlFor="cv">{t("cv.file")}</label>
+        {file && !validateCvFile(file) && <CvPreview key={`${file.name}:${file.size}:${file.lastModified}`} file={file} />}
         {file ? <p className="filename" dir="auto" aria-live="polite">{file.name}</p> : <p className="hint">{t("cv.drop")}</p>}
         <span className="pick" aria-hidden="true">{t(file ? "cv.change" : "cv.choose")}</span>
         <p id="cv-limits" className="hint">{t("cv.limits")}</p>

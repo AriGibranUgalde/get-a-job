@@ -306,6 +306,34 @@ h1:dir(rtl),
   font-size: var(--text-lg);
 }
 
+.preview {
+  display: none;
+}
+
+.preview[data-ready] {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 18rem;
+}
+
+.preview canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.drop:has(.preview[data-ready]) :is(label, .filename, #cv-limits) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .filename {
   font-weight: var(--weight-bold);
 }
@@ -1375,6 +1403,12 @@ a[aria-disabled="true"] {
     justify-content: center;
     min-block-size: 11rem;
     padding-block: var(--space-3);
+  }
+
+  .view-cv .preview[data-ready] {
+    flex: 1;
+    block-size: auto;
+    min-block-size: 8rem;
   }
 
   .view-cv .disclosure {

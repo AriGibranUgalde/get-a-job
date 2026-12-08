@@ -83,6 +83,16 @@ describe("CV step", () => {
     expect(calls[0].body).not.toMatch(/@|example\.com|5550/);
   });
 
+  it("shows the first page of the chosen PDF and none for other files", async () => {
+    await choose(pdf);
+    await driver.wait(async () => (await driver.findElements(By.css(".preview[data-ready] canvas"))).length === 1, 20_000, "no preview");
+    const width = await driver.executeScript<number>("return document.querySelector('.preview canvas').width");
+    expect(width).toBe(900);
+
+    await choose(notPdf);
+    await driver.wait(async () => (await count(driver, "cv-preview")) === 0, 5_000, "preview stayed");
+  });
+
   it("requires consent and rejects a file that is not a PDF", async () => {
     await interceptFetch(driver);
     await choose(notPdf);

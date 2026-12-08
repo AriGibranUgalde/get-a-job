@@ -23,10 +23,27 @@ export class CvReadError extends Error {
   }
 }
 
-export async function extractPdfText(file: File): Promise<string> {
+async function openPdf(file: File) {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+  return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+}
+
+export async function drawFirstPage(file: File, canvas: HTMLCanvasElement, width = 900): Promise<void> {
+  const task = await openPdf(file);
+  try {
+    const page = await (await task.promise).getPage(1);
+    const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    await page.render({ canvas, viewport }).promise;
+  } finally {
+    await task.destroy();
+  }
+}
+
+export async function extractPdfText(file: File): Promise<string> {
+  const task = await openPdf(file);
   try {
     const doc = await task.promise;
     if (doc.numPages > MAX_PAGES) throw new CvReadError("too_many_pages");
