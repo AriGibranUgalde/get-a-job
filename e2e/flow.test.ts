@@ -129,6 +129,10 @@ describe("results", () => {
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
     expect(await hrefs(driver, '[data-testid="job-card"]')).toEqual(found.jobs.map((job) => job.url));
     expect(await hrefs(driver, '[data-testid="external-links"]')).toEqual(found.links.map((link) => link.url));
+    const reason = await driver.findElement(By.css(".why p"));
+    expect(await reason.isDisplayed()).toBe(false);
+    await driver.findElement(By.css(".why summary")).click();
+    expect(await reason.isDisplayed()).toBe(true);
     const [call] = await apiCalls(driver);
     expect(JSON.parse(call.body).profile.title).toBe("Backend Developer");
   });

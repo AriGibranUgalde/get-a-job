@@ -96,6 +96,7 @@
   "match.title": "AI estimate",
   "match.score": "{n} out of 100",
   "match.missing": "Missing: {list}",
+  "match.details": "See details",
   "match.overYears": "Asks for more years of experience than you entered.",
   "footer.developedBy": "Developed by {name}",
   "language.label": "Language",

@@ -73,9 +73,14 @@ export function JobCard({ job, heading: Heading, note }: Props) {
             <span className="hint">{t("match.title")}</span>
             <strong className="score">{t("match.score", { n: job.score! })}</strong>
           </p>
-          {job.reason && <p dir="auto">{job.reason}</p>}
-          {job.missing.length > 0 && <p>{t("match.missing", { list: job.missing.join(", ") })}</p>}
           {over}
+          {(job.reason || job.missing.length > 0) && (
+            <details className="why">
+              <summary>{t("match.details")}</summary>
+              {job.reason && <p dir="auto">{job.reason}</p>}
+              {job.missing.length > 0 && <p>{t("match.missing", { list: job.missing.join(", ") })}</p>}
+            </details>
+          )}
         </aside>
       )}
     </article>

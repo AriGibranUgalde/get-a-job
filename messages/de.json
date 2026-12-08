@@ -96,6 +96,7 @@
   "match.title": "Einschätzung der KI",
   "match.score": "{n} von 100",
   "match.missing": "Dir fehlt: {list}",
+  "match.details": "Details ansehen",
   "match.overYears": "Verlangt mehr Berufserfahrung, als du angegeben hast.",
   "footer.developedBy": "Entwickelt von {name}",
   "language.label": "Sprache",

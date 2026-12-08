@@ -96,6 +96,7 @@
   "match.title": "Stima dell’IA",
   "match.score": "{n} su 100",
   "match.missing": "Ti manca: {list}",
+  "match.details": "Vedi dettagli",
   "match.overYears": "Richiede più anni di esperienza di quelli che hai indicato.",
   "footer.developedBy": "Sviluppato da {name}",
   "language.label": "Lingua",
