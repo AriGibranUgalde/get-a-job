@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { LanguageChips } from "@/components/LanguageChips";
 import { Loading } from "@/components/Loading";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft } from "@/lib/client/profile";
@@ -18,7 +19,7 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
     onSearch();
   };
 
-  const listField = (name: "relatedTitles" | "skills" | "languages", label: MessageKey) => (
+  const listField = (name: "relatedTitles" | "skills", label: MessageKey) => (
     <div className="field">
       <label htmlFor={name}>{t(label)}</label>
       <textarea
@@ -34,7 +35,7 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
   );
 
   return (
-    <form className="panel" onSubmit={submit} aria-busy={busy}>
+    <form onSubmit={submit} aria-busy={busy}>
       <fieldset className="plain" disabled={busy}>
         <section className="group">
           <h2>{t("profile.sectionRole")}</h2>
@@ -47,7 +48,7 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
           <h2>{t("profile.sectionSkills")}</h2>
           <div className="stack">
             {listField("skills", "profile.skills")}
-            {listField("languages", "profile.languages")}
+            <LanguageChips chosen={draft.languages} onChange={(languages) => set({ languages })} />
           </div>
         </section>
         <section className="group">
@@ -57,7 +58,7 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
           </div>
         </section>
       </fieldset>
-      <div className="body stack foot">
+      <div className="stack foot">
         <div className="submit">
           <p className="hint">{t("profile.notice")}</p>
           <button className="button" data-testid="search" disabled={busy}>{t("profile.submit")}</button>

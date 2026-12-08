@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bar } from "@/components/Bar";
+import { HomeContext } from "@/components/Brand";
 import { CvUpload } from "@/components/CvUpload";
 import { Filters } from "@/components/Filters";
 import { useI18n } from "@/components/I18nProvider";
 import { MachineNotice } from "@/components/MachineNotice";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
@@ -40,6 +42,12 @@ export default function Home() {
     setStep(next);
   };
 
+  const home = () => {
+    if (busy) return;
+    go("cv");
+    window.scrollTo(0, 0);
+  };
+
   const analyze = async (file: File) => {
     setBusy(true);
     const result = await analyzeCv(file);
@@ -71,60 +79,61 @@ export default function Home() {
           : t("results.emptyTitle");
 
   return (
-    <main>
-      <header className="top">
-        <Bar />
-        <nav aria-label={t("steps.label")}>
-          <ol className="steps">
-            {STEPS.map((name) => (
-              <li key={name}>
-                <button
-                  type="button"
-                  aria-current={name === step ? "step" : undefined}
-                  disabled={busy || !reachable[name]}
-                  onClick={() => go(name)}
-                >
-                  <strong>{t(`steps.${name}`)}</strong>
-                  <span>{t(`steps.${name}Hint`)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </header>
-      <div className={`view view-${step}`}>
-        <div className="intro">
-          <h1 ref={heading} tabIndex={-1}>{title}</h1>
-          {step === "cv" && <p className="lead">{t("app.description")}</p>}
-          {step === "profile" && <p className="lead">{t("profile.intro")}</p>}
-          {step === "results" && (
-            <button className="button quiet" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
-          )}
+    <HomeContext value={home}>
+      <main>
+        <header className="top">
+          <Bar />
+          <nav aria-label={t("steps.label")}>
+            <ol className="steps">
+              {STEPS.map((name) => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    aria-current={name === step ? "step" : undefined}
+                    disabled={busy || !reachable[name]}
+                    onClick={() => go(name)}
+                  >
+                    {t(`steps.${name}`)}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
+        <div className={`view view-${step}`}>
+          <div className="intro">
+            <h1 ref={heading} tabIndex={-1}>{title}</h1>
+            {step === "cv" && <p className="lead">{t("app.description")}</p>}
+            {step === "profile" && <p className="lead">{t("profile.intro")}</p>}
+            {step === "results" && (
+              <button className="text-button" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
+            )}
+          </div>
+          <div className="content stack">
+            {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
+            {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
+            {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={search} />}
+            {step === "results" && found && (
+              <div className="search-layout">
+                <Filters
+                  draft={draft}
+                  applied={found.request}
+                  busy={busy}
+                  problem={problem}
+                  announcement={!busy && found.id > 1 ? title : ""}
+                  onChange={setDraft}
+                  onApply={search}
+                />
+                <Results key={found.id} response={found.response} busy={busy} />
+              </div>
+            )}
+          </div>
         </div>
-        <div className="content stack">
-          {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
-          {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
-          {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={search} />}
-          {step === "results" && found && (
-            <div className="search-layout">
-              <Filters
-                draft={draft}
-                applied={found.request}
-                busy={busy}
-                problem={problem}
-                announcement={!busy && found.id > 1 ? title : ""}
-                onChange={setDraft}
-                onApply={search}
-              />
-              <Results key={found.id} response={found.response} busy={busy} />
-            </div>
-          )}
-        </div>
-      </div>
-      <footer className="site-foot">
-        <a href="/privacidad" target="_blank" title={t("job.newTab")}>{t("privacy.link")}</a>
-        <MachineNotice />
-      </footer>
-    </main>
+        <footer className="site-foot">
+          <PrivacyLink testId="privacy-link">{t("privacy.link")}</PrivacyLink>
+          <MachineNotice link={<PrivacyLink original>{t("privacy.original")}</PrivacyLink>} />
+        </footer>
+      </main>
+    </HomeContext>
   );
 }

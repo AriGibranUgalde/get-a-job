@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Bar } from "@/components/Bar";
 import { useI18n } from "@/components/I18nProvider";
 import { MachineNotice } from "@/components/MachineNotice";
@@ -16,33 +17,59 @@ const SECTIONS: [MessageKey, MessageKey[]][] = [
   ["privacy.browserTitle", ["privacy.session", "privacy.language", "privacy.cookies"]],
 ];
 
+function useText(original: boolean) {
+  const { t } = useI18n();
+  return original ? (key: MessageKey) => format(catalogs.en, key) : t;
+}
+
+type Props = { original: boolean; level: 1 | 2; titleId?: string; originalLink: ReactNode; back?: ReactNode };
+
+export function PrivacyText({ original, level, titleId, originalLink, back }: Props) {
+  const text = useText(original);
+  const Title = level === 1 ? "h1" : "h2";
+  const Subtitle = level === 1 ? "h2" : "h3";
+
+  return (
+    <article className="policy" lang={original ? "en" : undefined} dir={original ? "ltr" : undefined}>
+      <div className="policy-head">
+        {back}
+        <Title id={titleId}>{text("privacy.title")}</Title>
+      </div>
+      <p className="lead">{text("privacy.intro")}</p>
+      {!original && <MachineNotice link={originalLink} />}
+      {SECTIONS.map(([title, paragraphs]) => (
+        <section key={title}>
+          <Subtitle>{text(title)}</Subtitle>
+          {paragraphs.map((key) => (
+            <p key={key}>{text(key)}</p>
+          ))}
+        </section>
+      ))}
+    </article>
+  );
+}
+
 export function Privacy({ original }: { original: boolean }) {
   const { t } = useI18n();
-  const text = original ? (key: MessageKey) => format(catalogs.en, key) : t;
+  const text = useText(original);
 
   return (
     <main>
       <header className="top">
         <Bar />
       </header>
-      <article className="policy stack" lang={original ? "en" : undefined} dir={original ? "ltr" : undefined}>
-        <div className="intro">
-          <h1>{text("privacy.title")}</h1>
-          <p className="lead">{text("privacy.intro")}</p>
-          {!original && <MachineNotice />}
-          <a href="/">{text("privacy.back")}</a>
-        </div>
-        <div className="panel">
-          {SECTIONS.map(([title, paragraphs]) => (
-            <section key={title} className="body stack">
-              <h2>{text(title)}</h2>
-              {paragraphs.map((key) => (
-                <p key={key}>{text(key)}</p>
-              ))}
-            </section>
-          ))}
-        </div>
-      </article>
+      <PrivacyText
+        original={original}
+        level={1}
+        originalLink={<a href="/privacidad?original=1">{t("privacy.original")}</a>}
+        back={
+          <a className="icon-button back" href="/" aria-label={text("privacy.back")} title={text("privacy.back")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+          </a>
+        }
+      />
     </main>
   );
 }

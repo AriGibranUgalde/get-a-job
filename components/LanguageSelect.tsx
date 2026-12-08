@@ -19,11 +19,13 @@ export function LanguageSelect() {
   return (
     <label className="language">
       <span className="sr-only">{t("language.label")}</span>
-      <select data-testid="language" value={chosen} onChange={(event) => choose(event.target.value)}>
-        {ready.map(option)}
-        {others.length > 0 && <hr />}
-        {others.map(option)}
-      </select>
+      <span className="select">
+        <select data-testid="language" value={chosen} onChange={(event) => choose(event.target.value)}>
+          {ready.map(option)}
+          {others.length > 0 && <hr />}
+          {others.map(option)}
+        </select>
+      </span>
     </label>
   );
 }

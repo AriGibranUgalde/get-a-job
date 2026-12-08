@@ -1,4 +1,5 @@
 import { countryOptions } from "@/lib/client/countries";
+import { MAX_LANGUAGES, uniqueLanguages } from "@/lib/client/languages";
 import type { Profile, WorkMode } from "@/lib/types";
 
 export const WORK_MODES: WorkMode[] = ["remote", "hybrid", "onsite"];
@@ -8,7 +9,7 @@ export type Draft = {
   relatedTitles: string;
   yearsExperience: string;
   skills: string;
-  languages: string;
+  languages: string[];
   detectedCountry: string;
   modes: WorkMode[];
   country: string;
@@ -22,7 +23,7 @@ export const emptyDraft: Draft = {
   relatedTitles: "",
   yearsExperience: "",
   skills: "",
-  languages: "",
+  languages: [],
   detectedCountry: "",
   modes: [],
   country: "",
@@ -35,7 +36,7 @@ export const draftFromProfile = (draft: Draft, profile: Profile): Draft => ({
   relatedTitles: profile.relatedTitles.join(", "),
   yearsExperience: String(profile.yearsExperience),
   skills: profile.skills.join(", "),
-  languages: profile.languages.join(", "),
+  languages: uniqueLanguages(profile.languages),
   detectedCountry: profile.country,
   country: profile.country || draft.country,
 });
@@ -60,7 +61,7 @@ export const searchRequest = (draft: Draft, locale: string): SearchRequest => ({
     relatedTitles: list(draft.relatedTitles, 5),
     yearsExperience: Math.min(60, Math.max(0, Math.round(Number(draft.yearsExperience)) || 0)),
     skills: list(draft.skills, 25),
-    languages: list(draft.languages, 8),
+    languages: draft.languages.slice(0, MAX_LANGUAGES),
     country: draft.detectedCountry || draft.country,
   },
   modes: WORK_MODES.filter((mode) => draft.modes.includes(mode)),

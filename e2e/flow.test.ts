@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Key } from "selenium-webdriver";
+import { By, Key } from "selenium-webdriver";
 import type { Driver } from "selenium-webdriver/chrome.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { cvPdf, EMAIL, PHONE } from "./fixtures/cv";
@@ -115,6 +115,74 @@ describe("results", () => {
 
     expect(await count(driver, "job-card")).toBe(hostile.jobs.length);
     expect((await hrefs(driver)).filter((href) => /^\s*javascript:/i.test(href))).toEqual([]);
+  });
+});
+
+describe("privacy and brand", () => {
+  beforeEach(() => open(driver));
+
+  it("opens privacy over the page without losing what was typed", async () => {
+    await click(driver, "manual");
+    await (await find(driver, "profile-title")).sendKeys("Nurse");
+    const url = await driver.getCurrentUrl();
+    await click(driver, "privacy-link");
+    await find(driver, "privacy-dialog");
+    await click(driver, "privacy-close");
+
+    expect(await count(driver, "privacy-dialog")).toBe(0);
+    expect(await driver.getCurrentUrl()).toBe(url);
+    expect(await (await find(driver, "profile-title")).getAttribute("value")).toBe("Nurse");
+    expect(await hrefs(driver, "footer")).toContain("/privacidad");
+  });
+
+  it("closes privacy when the brand inside it is used", async () => {
+    await click(driver, "manual");
+    await click(driver, "privacy-link");
+    await driver.findElement(By.css('dialog [data-testid="brand"]')).click();
+    await find(driver, "cv-input");
+
+    await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
+  });
+
+  it("returns to the first step from the brand and keeps the results", async () => {
+    await searchManually(driver, found);
+    await click(driver, "brand");
+    await find(driver, "cv-input");
+    await driver.findElement(By.css(".steps li:nth-child(3) button:enabled")).click();
+
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
+  });
+
+  it("serves the privacy page with a way back", async () => {
+    await driver.get(`${BASE_URL}/privacidad`);
+
+    expect(await hrefs(driver, "main")).toContain("/");
+  });
+});
+
+describe("profile fields", () => {
+  beforeEach(() => open(driver));
+
+  const type = (id: string, ...keys: string[]) => driver.findElement(By.id(id)).sendKeys(...keys);
+
+  it("sends the picked state and each language once", async () => {
+    await interceptFetch(driver, found);
+    await click(driver, "manual");
+    await type("title", "Nurse");
+    await type("years", "4");
+    await (await driver.findElement(By.css('#country option[value="MX"]'))).click();
+    await type("region", "queretaro", Key.ARROW_DOWN, Key.ENTER);
+    await type("languages", "ingles", Key.ENTER);
+    await type("languages", "English", Key.ENTER);
+    await type("languages", "Zapoteco", Key.ENTER);
+    await click(driver, "search");
+    await find(driver, "external-links");
+
+    const [call] = await apiCalls(driver);
+    const body = JSON.parse(call.body);
+    expect(body.region).toBe("Querétaro");
+    expect(body.profile.languages).toHaveLength(2);
+    expect(body.profile.languages[1]).toBe("Zapoteco");
   });
 });
 

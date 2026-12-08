@@ -17,7 +17,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
   const { rated, unrated } = groupJobs(jobs.slice(0, limit));
   const aiDown = warnings.some((warning) => warning.code === "ai_unavailable");
   const grouped = rated.length > 0 && jobs.some((job) => job.score === null);
-  const note = aiDown ? t("match.unratedDown") : t("match.unrated", { n: SCORED_LIMIT });
+  const note = grouped || aiDown ? "" : t("match.unrated", { n: SCORED_LIMIT });
 
   useEffect(() => {
     if (root.current && root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView();
@@ -53,10 +53,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
         </p>
       ))}
       {jobs.length === 0 ? (
-        <div className="panel empty">
-          <span className="blank" aria-hidden="true" />
-          <p>{t("results.empty")}</p>
-        </div>
+        <p className="empty">{t("results.empty")}</p>
       ) : grouped ? (
         <>
           <section className="group-jobs" data-testid="rated">
@@ -85,7 +82,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
           <ul>
             {links.map((link) => (
               <li key={link.name}>
-                <a className="button quiet" href={link.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")}>
                   {link.name}
                 </a>
               </li>

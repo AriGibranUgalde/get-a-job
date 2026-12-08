@@ -13,10 +13,10 @@ export function JobCard({ job, heading: Heading, note }: Props) {
   const unknown = t("job.unknown");
   const date = job.publishedAt ? new Date(job.publishedAt) : null;
   const facts: [MessageKey, string][] = [
-    ["job.location", job.location || unknown],
-    ["job.mode", job.mode ? t(`mode.${job.mode}`) : unknown],
-    ["job.years", job.minYears === null ? unknown : new Intl.NumberFormat(locale).format(job.minYears)],
-    ["job.date", date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : unknown],
+    ["job.location", job.location],
+    ["job.mode", job.mode ? t(`mode.${job.mode}`) : ""],
+    ["job.years", job.minYears === null ? "" : new Intl.NumberFormat(locale).format(job.minYears)],
+    ["job.date", date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : ""],
     ["job.source", job.source],
   ];
   const rated = job.score !== null;
@@ -34,16 +34,18 @@ export function JobCard({ job, heading: Heading, note }: Props) {
             <span dir="auto">{job.title || unknown}</span>
           )}
         </Heading>
-        <p className="company" dir="auto">
-          <span className="sr-only">{t("job.company")}: </span>
-          {job.company || unknown}
-        </p>
+        {job.company && (
+          <p className="company" dir="auto">
+            <span className="sr-only">{t("job.company")}: </span>
+            {job.company}
+          </p>
+        )}
         <dl>
-          {facts.map(([label, value]) => {
+          {facts.filter(([, value]) => value).map(([label, value]) => {
             const short = preview(value);
             return (
               <div key={label} className={short ? "wide" : undefined}>
-                <dt>{t(label)}</dt>
+                <dt className={label === "job.location" || label === "job.mode" ? "sr-only" : undefined}>{t(label)}</dt>
                 <dd dir="auto">
                   {short ? (
                     <details>
@@ -61,14 +63,16 @@ export function JobCard({ job, heading: Heading, note }: Props) {
         {!rated && (
           <>
             {over}
-            <p className="hint unscored" data-testid="unscored">{note}</p>
+            {note && <p className="hint" data-testid="unscored">{note}</p>}
           </>
         )}
       </div>
       {rated && (
         <aside className="match" aria-label={t("match.title")}>
-          <p className="hint">{t("match.title")}</p>
-          <p className="score">{t("match.score", { n: job.score! })}</p>
+          <p className="verdict">
+            <span className="hint">{t("match.title")}</span>
+            <strong className="score">{t("match.score", { n: job.score! })}</strong>
+          </p>
           {job.reason && <p dir="auto">{job.reason}</p>}
           {job.missing.length > 0 && <p>{t("match.missing", { list: job.missing.join(", ") })}</p>}
           {over}
