@@ -49,21 +49,23 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
           {t("cv.privacy")}
         </PrivacyLink>
       </div>
-      <label className="check consent">
-        <input
-          data-testid="consent"
-          type="checkbox"
-          required
-          checked={consent}
-          disabled={busy}
-          aria-describedby="cv-notice"
-          onChange={(event) => setConsent(event.target.checked)}
-        />
-        <span>{t("cv.consent")}</span>
-      </label>
-      <div className="actions paired">
-        <button className="button" data-testid="analyze" disabled={busy}>{t("cv.submit")}</button>
-        <button className="button quiet" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
+      <div className="step-foot">
+        <label className="check consent">
+          <input
+            data-testid="consent"
+            type="checkbox"
+            required
+            checked={consent}
+            disabled={busy}
+            aria-describedby="cv-notice"
+            onChange={(event) => setConsent(event.target.checked)}
+          />
+          <span>{t("cv.consent")}</span>
+        </label>
+        <div className="actions paired">
+          <button className="button" data-testid="analyze" disabled={busy}>{t("cv.submit")}</button>
+          <button className="button quiet" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
+        </div>
       </div>
     </form>
   );

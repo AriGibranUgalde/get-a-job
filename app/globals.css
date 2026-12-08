@@ -635,16 +635,18 @@ textarea {
   gap: var(--space-2) var(--space-4);
 }
 
-.submit {
+.step-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--rule);
 }
 
-.submit p {
-  flex: 1 1 16rem;
+.step-foot > :first-child {
+  flex: 1 1 14rem;
 }
 
 .button {
@@ -714,6 +716,9 @@ a.button {
 }
 
 .actions.paired {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12rem, 1fr);
   gap: var(--space-2);
 }
 
@@ -723,8 +728,9 @@ a.button {
     gap: 0;
   }
 
-  .actions.paired .button {
-    flex: 1 1 100%;
+  .actions.paired {
+    grid-auto-flow: row;
+    inline-size: 100%;
   }
 }
 
@@ -1296,13 +1302,17 @@ a[aria-disabled="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .view-home {
+    gap: var(--space-4);
+  }
+
   .view-home .how li {
     padding-block: var(--space-2);
   }
 
   main:has(.view-cv, .view-profile) {
     max-inline-size: none;
-    padding-inline: calc(36% + clamp(2rem, 4vw, 4rem)) clamp(2rem, 4vw, 4rem);
+    padding-inline: calc(32% + clamp(2rem, 3vw, 3rem)) clamp(2rem, 3vw, 3rem);
   }
 
   main:has(.view-cv, .view-profile) .top {
@@ -1310,8 +1320,23 @@ a[aria-disabled="true"] {
   }
 
   :is(.view-cv, .view-profile) {
-    grid-template-columns: minmax(0, 52rem);
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 64rem);
+    grid-template-rows: 1fr;
+    align-items: stretch;
     justify-content: center;
+  }
+
+  :is(.view-cv, .view-profile) .content {
+    align-self: center;
+    block-size: min(100%, 46rem);
+    min-block-size: min-content;
+  }
+
+  :is(.view-cv, .view-profile) .content > form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
   :is(.view-cv, .view-profile) .intro {
@@ -1320,15 +1345,15 @@ a[aria-disabled="true"] {
     inset-inline-start: 0;
     justify-content: center;
     gap: var(--space-4);
-    inline-size: 36%;
+    inline-size: 32%;
     overflow-y: auto;
-    padding: var(--space-5) clamp(2rem, 4vw, 4rem);
+    padding: var(--space-5) clamp(1.5rem, 3vw, 3rem);
     background: var(--marker);
     color: var(--on-marker);
   }
 
   :is(.view-cv, .view-profile) h1 {
-    font-size: clamp(2.25rem, min(4.2vw, 9vh), 4.5rem);
+    font-size: clamp(2rem, min(3.3vw, 8vh), 4.5rem);
     line-height: 1.05;
   }
 
@@ -1338,7 +1363,26 @@ a[aria-disabled="true"] {
   }
 
   .view-cv .drop {
+    flex: 1;
+    justify-content: center;
+    min-block-size: 11rem;
     padding-block: var(--space-3);
+  }
+
+  .view-cv .disclosure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    align-items: end;
+  }
+
+  .view-cv .disclosure > p {
+    grid-column: 1;
+  }
+
+  .view-cv .disclosure > a {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 
   main:has(.view-cv, .view-profile) > :nth-last-child(2) {
@@ -1383,34 +1427,32 @@ a[aria-disabled="true"] {
     grid-column: 3;
   }
 
-  main:has(.view-profile) {
-    padding-inline-start: calc(30% + clamp(2rem, 3vw, 3rem));
-    padding-inline-end: clamp(2rem, 3vw, 3rem);
-  }
-
-  .view-profile {
-    grid-template-columns: minmax(0, 64rem);
-  }
-
-  .view-profile .intro {
-    inline-size: 30%;
+  .view-profile form {
+    gap: var(--space-3);
   }
 
   .view-profile form > .plain {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
     gap: var(--space-4);
   }
 
   .view-profile .group {
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
     border: 0;
   }
 
   .view-profile .group .stack {
+    flex: 1;
     gap: var(--space-3);
+  }
+
+  .view-profile .field:has(textarea) {
+    flex: 1;
   }
 
   .view-profile .group .row > * {
@@ -1418,12 +1460,20 @@ a[aria-disabled="true"] {
   }
 
   .view-profile textarea {
-    max-block-size: 7.5rem;
+    flex: 1 1 3rem;
+    field-sizing: fixed;
+    resize: none;
   }
 
-  .view-profile .foot {
-    margin-block-start: var(--space-4);
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--rule);
+  .view-profile .choices {
+    gap: 0.375rem;
+  }
+
+  .view-profile .chip {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 0.25rem;
+    padding-inline: 0.375rem;
+    font-size: var(--text-sm);
   }
 }

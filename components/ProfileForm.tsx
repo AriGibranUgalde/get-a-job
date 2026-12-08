@@ -57,11 +57,9 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
           </div>
         </section>
       </fieldset>
-      <div className="stack foot">
-        <div className="submit">
-          <p className="hint">{t("profile.notice")}</p>
-          <button className="button" data-testid="search" disabled={busy}>{t("profile.submit")}</button>
-        </div>
+      <div className="step-foot">
+        <p className="hint">{t("profile.notice")}</p>
+        <button className="button" data-testid="search" disabled={busy}>{t("profile.submit")}</button>
       </div>
     </form>
   );
