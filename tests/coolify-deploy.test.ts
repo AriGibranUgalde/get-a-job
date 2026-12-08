@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 const script = resolve("deploy/coolify-deploy.sh");
 const token = "7|secreto-de-prueba";
+const sha = "a".repeat(40);
 let root: string;
 
 function stub(name: string, body: string) {
@@ -38,6 +39,10 @@ esac`,
   );
 }
 
+function remote(head: string, code = 0) {
+  stub("git", `printf '%s\\n' "$*" >> "${root}/git.log"\n[ -z "${head}" ] || printf '%s\\trefs/heads/main\\n' "${head}"\nexit ${code}`);
+}
+
 const run = (overrides: Record<string, string> = {}) =>
   spawnSync("sh", [script], {
     env: {
@@ -49,6 +54,7 @@ const run = (overrides: Record<string, string> = {}) =>
       COOLIFY_KNOWN_HOSTS: "192.0.2.1 ssh-ed25519 AAAA",
       COOLIFY_APP_UUID: "app1",
       COOLIFY_SITE_URL: "https://sitio.test",
+      GITHUB_SHA: sha,
       ...overrides,
     },
     encoding: "utf8",
@@ -59,6 +65,7 @@ beforeEach(() => {
   mkdirSync(join(root, "bin"));
   stub("ssh", `printf '%s\\n' "$*" >> "${root}/ssh.log"`);
   stub("sleep", "exit 0");
+  remote(sha);
   api();
 });
 
@@ -95,6 +102,30 @@ describe("coolify deploy script", () => {
   it("fails without calling the API when the tunnel does not open", () => {
     stub("ssh", "exit 255");
     expect(run().status).toBe(1);
+    expect(log("curl.log")).toBe("");
+  });
+  it("skips with a warning when main has moved past the tested commit", () => {
+    remote("b".repeat(40));
+    const result = run();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("::warning::");
+    expect(log("git.log")).toContain("ls-remote --exit-code origin refs/heads/main");
+    expect(log("curl.log")).toBe("");
+    expect(log("ssh.log")).toContain("-O exit");
+  });
+  it.each([
+    ["git fails", sha, 128],
+    ["main is not listed", "", 0],
+  ])("fails without deploying when %s", (_, head, code) => {
+    remote(head, code);
+    const result = run();
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("::error::");
+    expect(log("curl.log")).toBe("");
+  });
+  it("fails without deploying when the tested commit is unknown", () => {
+    const result = run({ GITHUB_SHA: "" });
+    expect(result.status).toBe(1);
     expect(log("curl.log")).toBe("");
   });
   it("fails when Coolify does not create a deployment", () => {

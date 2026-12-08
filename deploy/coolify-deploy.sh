@@ -21,6 +21,7 @@ plain_id() {
 }
 
 plain_id "$COOLIFY_APP_UUID" || fail "COOLIFY_APP_UUID no es un UUID de Coolify"
+[ -n "${GITHUB_SHA:-}" ] || fail "Falta GITHUB_SHA; no se sabe qué commit se probó"
 token=$(printf '%s' "$COOLIFY_TOKEN" | tr -d '\r\n')
 
 dir=$(mktemp -d)
@@ -53,6 +54,13 @@ api() {
 field() {
   node -e 'const value = process.argv[1].split(".").reduce((o, k) => o?.[k], JSON.parse(require("fs").readFileSync(0, "utf8"))); process.stdout.write(typeof value === "string" ? value : "")' "$1" 2>/dev/null
 }
+
+head=$(GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code origin refs/heads/main) && [ -n "$head" ] ||
+  fail "No se pudo consultar main en origin; no se publicó"
+if [ "${head%%[[:space:]]*}" != "$GITHUB_SHA" ]; then
+  printf '::warning::main ya no es el commit probado (%s); no se publicó\n' "$GITHUB_SHA"
+  exit 0
+fi
 
 response=$(api --request POST "http://127.0.0.1:18000/api/v1/deploy?uuid=$COOLIFY_APP_UUID") ||
   fail "Coolify rechazó la solicitud de publicación"
