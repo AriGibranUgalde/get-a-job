@@ -48,7 +48,7 @@ beforeEach(() => {
   commit("first");
   execFileSync("git", ["clone", "-q", origin, join(app, "src")]);
   symlinkSync(join(app, "releases/old"), join(app, "current"));
-  stub("sudo", `echo "$@" >> "${join(root, "sudo.log")}"`);
+  stub("sudo", `printf '%s\\n' "$*" >> "${join(root, "sudo.log")}"`);
   stub("curl", "exit 0");
 });
 
