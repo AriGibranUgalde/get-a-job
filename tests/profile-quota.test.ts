@@ -33,7 +33,7 @@ describe("/api/perfil quota", () => {
   });
   it("answers limit when the visitor's own cap is used up", async () => {
     const { send } = await app();
-    for (let i = 0; i < 5; i++) await send("10.2.0.1");
+    for (let i = 0; i < 10; i++) await send("10.2.0.1");
     expect(await send("10.2.0.1")).toEqual([429, "limit"]);
   });
   it("gives both counts back when the AI fails", async () => {
@@ -47,7 +47,7 @@ describe("/api/perfil quota", () => {
   });
   it("gives back only what the failed request took", async () => {
     const { send, down, up } = await app();
-    for (let i = 0; i < 4; i++) await send("10.4.0.1");
+    for (let i = 0; i < 9; i++) await send("10.4.0.1");
     down();
     await send("10.4.0.1");
     up();
@@ -57,9 +57,9 @@ describe("/api/perfil quota", () => {
   it("stops calling the AI for an address that keeps failing", async () => {
     const { send, down } = await app();
     down();
-    for (let i = 0; i < 10; i++) await send("10.5.0.1");
+    for (let i = 0; i < 20; i++) await send("10.5.0.1");
     expect(await send("10.5.0.1")).toEqual([429, "limit"]);
-    expect(chatJson).toHaveBeenCalledTimes(10);
+    expect(chatJson).toHaveBeenCalledTimes(20);
   });
   it("stops calling the AI when failures pile up across addresses", async () => {
     const { send, down } = await app();

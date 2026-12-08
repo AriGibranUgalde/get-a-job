@@ -42,7 +42,7 @@ describe("global daily caps", () => {
   it("does not count requests already refused for their address", async () => {
     const store = createStore();
     for (let i = 0; i < 40; i++) await allow("perfil", "10.0.0.1", store);
-    for (let i = 0; i < 9; i++) expect(await allow("perfil", `10.0.2.${i}`, store)).toBe(true);
+    for (let i = 0; i < 4; i++) expect(await allow("perfil", `10.0.2.${i}`, store)).toBe(true);
   });
   it("caps AI use for searches without refusing the searches", async () => {
     const store = createStore();
@@ -56,13 +56,13 @@ describe("IPv6", () => {
   it("shares one limit across a /64", async () => {
     const store = createStore();
     const same = ["2001:db8:1:2::1", "2001:0DB8:0001:0002:ffff::2", "2001:db8:1:2:3:4:5:6", "2001:db8:1:2::9%eth0", "2001:db8:1:2::"];
-    for (const ip of same) expect(await allow("perfil", ip, store)).toBe(true);
+    for (const ip of [...same, ...same]) expect(await allow("perfil", ip, store)).toBe(true);
     expect(await allow("perfil", "2001:db8:1:2:abcd::1", store)).toBe(false);
     expect(await allow("perfil", "2001:db8:1:3::1", store)).toBe(true);
   });
   it("keeps IPv4-mapped addresses apart", async () => {
     const store = createStore();
-    for (let i = 0; i < 5; i++) await allow("perfil", "::ffff:1.1.1.1", store);
+    for (let i = 0; i < 10; i++) await allow("perfil", "::ffff:1.1.1.1", store);
     expect(await allow("perfil", "::ffff:1.1.1.1", store)).toBe(false);
     expect(await allow("perfil", "::ffff:2.2.2.2", store)).toBe(true);
   });

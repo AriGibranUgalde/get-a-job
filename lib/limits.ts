@@ -99,9 +99,9 @@ async function secret(store: Store): Promise<string> {
   return created;
 }
 
-const DAILY = { perfil: 5, busqueda: 20, traduccion: 3 };
+const DAILY = { perfil: 10, busqueda: 20, traduccion: 3 };
 const DAILY_TOTAL = { perfil: 14, busqueda: 22, traduccion: 3, terminos: 20 };
-const ATTEMPTS = { own: 10, total: 28 };
+const ATTEMPTS = { own: 20, total: 28 };
 
 type Scope = keyof typeof DAILY_TOTAL;
 export type Refusal = "limit" | "site_limit";

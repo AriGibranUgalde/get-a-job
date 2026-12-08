@@ -51,7 +51,7 @@ Definidos en `lib/limits.ts`. El día se cuenta en UTC.
 
 | Uso | Por IP | Todo el sitio |
 | --- | --- | --- |
-| Análisis de CV | 5 | 14 |
+| Análisis de CV | 10 | 14 |
 | Búsquedas | 20 | sin tope |
 | Puntuación con IA de una búsqueda | sin tope propio | 22 |
 | Traducción del puesto buscado | sin tope propio | 20 |

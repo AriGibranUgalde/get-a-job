@@ -51,7 +51,7 @@ describe("profile", () => {
     expect(chatJson).not.toHaveBeenCalled();
   });
   it("limits requests per IP", async () => {
-    for (let i = 0; i < 5; i++) expect((await send("cv", "5.0.0.3")).status).toBe(200);
+    for (let i = 0; i < 10; i++) expect((await send("cv", "5.0.0.3")).status).toBe(200);
     expect((await send("cv", "5.0.0.3")).status).toBe(429);
   });
   it("answers 503 when the model is unavailable", async () => {

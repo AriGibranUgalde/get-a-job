@@ -6,9 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 import { allow, allowAi, clientIp, createStore, type Store } from "@/lib/limits";
 
 describe("limits", () => {
-  it("allows five profile readings per IP and day", async () => {
+  it("allows ten profile readings per IP and day", async () => {
     const store = createStore();
-    for (let i = 0; i < 5; i++) expect(await allow("perfil", "1.1.1.1", store)).toBe(true);
+    for (let i = 0; i < 10; i++) expect(await allow("perfil", "1.1.1.1", store)).toBe(true);
     expect(await allow("perfil", "1.1.1.1", store)).toBe(false);
     expect(await allow("perfil", "2.2.2.2", store)).toBe(true);
   });
