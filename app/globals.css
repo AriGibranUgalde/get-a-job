@@ -649,6 +649,14 @@ textarea {
   flex: 1 1 14rem;
 }
 
+.step-foot .check {
+  align-items: center;
+}
+
+.step-foot .check input {
+  margin: 0;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
