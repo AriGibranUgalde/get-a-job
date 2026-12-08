@@ -21,13 +21,6 @@ export function PrivacyLink({ original = false, testId, disabled = false, classN
     closer.current?.focus();
   }, [shown]);
 
-  useEffect(() => {
-    if (!shown) return;
-    const close = () => dialog.current?.close();
-    window.addEventListener("popstate", close, true);
-    return () => window.removeEventListener("popstate", close, true);
-  }, [shown]);
-
   const open = (event: MouseEvent, next: boolean) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

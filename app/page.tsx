@@ -48,6 +48,7 @@ export default function Home() {
 
   useEffect(() => {
     const travel = (event: PopStateEvent) => {
+      document.querySelector<HTMLDialogElement>("dialog.sheet[open]")?.close();
       run.current++;
       moved.current = true;
       setPending(null);
