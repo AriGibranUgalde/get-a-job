@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
-import { LanguageChips } from "@/components/LanguageChips";
 import { Loading } from "@/components/Loading";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft, SearchRequest } from "@/lib/client/profile";
@@ -51,7 +50,6 @@ export function Filters({ draft, applied, busy, problem, announcement, onChange,
       <form id="filters-form" className="stack" onSubmit={submit} aria-busy={busy}>
         <RoleFields draft={draft} onChange={onChange} />
         <PlaceFields draft={draft} onChange={onChange} />
-        <LanguageChips chosen={draft.languages} onChange={(languages) => onChange({ ...draft, languages })} />
         <p className="hint">{t("filters.quota")} {t("profile.notice")}</p>
       </form>
       <div className="filters-foot">

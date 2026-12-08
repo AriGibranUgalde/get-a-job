@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Combobox } from "@/components/Combobox";
 import { useI18n } from "@/components/I18nProvider";
-import { addLanguage, hasLanguage, languageChoices, MAX_LANGUAGES } from "@/lib/client/languages";
+import { addLanguage, hasLanguage, languageChoices, leaveLanguage, MAX_LANGUAGES } from "@/lib/client/languages";
 import { suggest } from "@/lib/client/places";
 
 type Props = { chosen: string[]; onChange: (chosen: string[]) => void };
@@ -56,8 +56,9 @@ export function LanguageChips({ chosen, onChange }: Props) {
         onPick={add}
         onBlur={() => {
           if (!typed) return;
-          const exact = choices.find((option) => hasLanguage([option.value], typed, locale));
-          add(exact?.value ?? typed);
+          const next = leaveLanguage(chosen, typed, locale);
+          if (next !== chosen) onChange(next);
+          setText("");
         }}
       />
       {full && <p id="languages-hint" className="hint">{t("languages.max", { n: MAX_LANGUAGES })}</p>}

@@ -45,3 +45,8 @@ export function languageChoices(chosen: string[], locale: string): Option[] {
     return [{ value, label: value, terms: namesOf(code, locale) }];
   }).sort((a, b) => a.value.localeCompare(b.value, locale));
 }
+
+export function leaveLanguage(list: string[], typed: string, locale: string): string[] {
+  const complete = languageChoices(list, locale).find((option) => hasLanguage([option.value], typed, locale));
+  return complete ? addLanguage(list, complete.value, locale) : list;
+}
