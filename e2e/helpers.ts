@@ -36,9 +36,7 @@ export const textOf = async (driver: WebDriver, id: string) => {
   return element.getText();
 };
 
-export async function land(driver: WebDriver) {
-  await driver.get(BASE_URL);
-  await driver.executeScript("sessionStorage.clear()");
+export async function hydrated(driver: WebDriver) {
   const start = await find(driver, "start");
   await driver.wait(
     () => driver.executeScript<boolean>("return Object.keys(arguments[0]).some((key) => key.startsWith('__reactProps'))", start),
@@ -46,6 +44,15 @@ export async function land(driver: WebDriver) {
     "page did not hydrate",
   );
 }
+
+export async function land(driver: WebDriver) {
+  await driver.get(BASE_URL);
+  await driver.executeScript("sessionStorage.clear()");
+  await hydrated(driver);
+}
+
+export const view = (driver: WebDriver, name: string) =>
+  driver.wait(until.elementLocated(By.css(`.view-${name}`)), WAIT, `not on ${name}`);
 
 export async function open(driver: WebDriver) {
   await land(driver);

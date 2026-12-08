@@ -13,13 +13,11 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
 import { Signature } from "@/components/Signature";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
+import { screenAt, STEPS, type Step } from "@/lib/client/history";
 import { browserCountry, draftFromProfile, emptyDraft, searchRequest, type SearchRequest } from "@/lib/client/profile";
 import { resultsTitle } from "@/lib/client/results";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
-
-const STEPS = ["cv", "profile", "results"] as const;
-type Step = (typeof STEPS)[number] | "home";
 
 export default function Home() {
   const { locale, t } = useI18n();
@@ -32,6 +30,7 @@ export default function Home() {
   const opener = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const run = useRef(0);
 
   useEffect(() => {
     setDraft((current) => ({ ...current, country: browserCountry(navigator.languages) }));
@@ -47,7 +46,20 @@ export default function Home() {
     if (moved.current) heading.current?.focus();
   }, [step]);
 
+  useEffect(() => {
+    const travel = (event: PopStateEvent) => {
+      run.current++;
+      moved.current = true;
+      setPending(null);
+      setProblem(null);
+      setStep(screenAt(event.state, found !== null));
+    };
+    window.addEventListener("popstate", travel);
+    return () => window.removeEventListener("popstate", travel);
+  }, [found]);
+
   const go = (next: Step, error: MessageKey | null = null) => {
+    if (next !== step) window.history.pushState({ screen: next }, "");
     moved.current = true;
     setProblem(error);
     setStep(next);
@@ -62,15 +74,18 @@ export default function Home() {
   const during = async <T,>(message: MessageKey, work: Promise<T>) => {
     opener.current = document.activeElement as HTMLElement | null;
     setPending(message);
+    const id = ++run.current;
     try {
-      return await work;
+      const result = await work;
+      return id === run.current ? result : null;
     } finally {
-      setPending(null);
+      if (id === run.current) setPending(null);
     }
   };
 
   const analyze = async (file: File) => {
     const result = await during("cv.reading", analyzeCv(file));
+    if (!result) return;
     if ("error" in result) return go("profile", `error.${result.error satisfies ProfileError}`);
     setDraft((current) => draftFromProfile(current, result.profile));
     go("profile");
@@ -79,6 +94,7 @@ export default function Home() {
   const search = async (request: SearchRequest, fresh = false) => {
     setProblem(null);
     const result = await during("profile.searching", searchJobs(request, fresh));
+    if (!result) return;
     if ("error" in result) return setProblem(`searchError.${result.error satisfies SearchError}`);
     setFound((previous) => ({ response: result.response, request, id: (previous?.id ?? 0) + 1 }));
     go("results");

@@ -14,6 +14,7 @@ import {
   find,
   holdFetch,
   hrefs,
+  hydrated,
   idle,
   interceptFetch,
   land,
@@ -23,6 +24,7 @@ import {
   startBrowser,
   tabTo,
   textOf,
+  view,
 } from "./helpers";
 
 let driver: Driver;
@@ -231,6 +233,76 @@ describe("privacy and brand", () => {
     await driver.get(`${BASE_URL}/privacidad`);
 
     expect(await hrefs(driver, "main")).toContain("/");
+  });
+});
+
+describe("browser history", () => {
+  beforeEach(() => open(driver));
+
+  const back = async (name: string) => {
+    await driver.navigate().back();
+    await view(driver, name);
+  };
+
+  const forward = async (name: string) => {
+    await driver.navigate().forward();
+    await view(driver, name);
+  };
+
+  const focusedTag = () => driver.executeScript<string>("return document.activeElement.tagName");
+
+  it("moves between screens and keeps the draft and the results", async () => {
+    const url = await driver.getCurrentUrl();
+    await searchManually(driver, found);
+
+    await back("profile");
+    expect(await (await find(driver, "profile-title")).getAttribute("value")).toBe("Backend Developer");
+    await driver.wait(async () => (await focusedTag()) === "H1", 5_000, "heading not focused");
+    await back("cv");
+    await back("home");
+    await forward("cv");
+    await forward("profile");
+    await forward("results");
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
+    expect(await driver.getCurrentUrl()).toBe(url);
+
+    await click(driver, "brand");
+    await view(driver, "home");
+    await back("results");
+  });
+
+  it("starts at home after a reload and survives going back to lost results", async () => {
+    await searchManually(driver, found);
+    await driver.navigate().refresh();
+    await hydrated(driver);
+    await view(driver, "home");
+
+    await back("profile");
+    await forward("profile");
+    expect(await count(driver, "job-card")).toBe(0);
+  });
+
+  it("drops a running search when going back", async () => {
+    await searchManually(driver, found);
+    await holdFetch(driver);
+    await click(driver, "refresh");
+
+    await back("profile");
+    await idle(driver);
+    await releaseFetch(driver, 200, empty);
+    await forward("results");
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
+    expect(await (await find(driver, "refresh")).isEnabled()).toBe(true);
+  });
+
+  it("closes the privacy dialog when going back", async () => {
+    await click(driver, "manual");
+    await click(driver, "privacy-link");
+    await find(driver, "privacy-dialog");
+
+    await back("cv");
+    await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
+    await driver.wait(async () => (await focusedTag()) === "H1", 5_000, "heading not focused");
   });
 });
 
