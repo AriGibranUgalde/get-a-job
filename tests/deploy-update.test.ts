@@ -35,7 +35,7 @@ function stub(name: string, body: string) {
 
 const run = (sha: string) =>
   spawnSync("sh", [script], {
-    env: { PATH: `${join(root, "bin")}:${process.env.PATH}`, APP_DIR: app, SSH_ORIGINAL_COMMAND: sha },
+    env: { ...process.env, PATH: `${join(root, "bin")}:${process.env.PATH}`, APP_DIR: app, SSH_ORIGINAL_COMMAND: sha },
     encoding: "utf8",
   });
 
