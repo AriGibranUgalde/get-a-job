@@ -1213,16 +1213,6 @@ main > :nth-last-child(2) {
 }
 
 @media (min-width: 62rem) {
-  .view-cv,
-  .view-profile {
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--column));
-  }
-
-  .view-profile .intro {
-    position: sticky;
-    inset-block-start: 2rem;
-  }
-
   .search-layout {
     grid-template-columns: 16rem minmax(0, 1fr);
     gap: var(--space-5);
@@ -1308,5 +1298,144 @@ a[aria-disabled="true"] {
 
   .view-home .how {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 62rem) {
+  main:has(.view-cv, .view-profile) {
+    max-inline-size: none;
+    padding-inline: calc(36% + clamp(2rem, 4vw, 4rem)) clamp(2rem, 4vw, 4rem);
+  }
+
+  main:has(.view-cv, .view-profile) .top {
+    margin-block-end: var(--space-4);
+  }
+
+  :is(.view-cv, .view-profile) {
+    grid-template-columns: minmax(0, 52rem);
+    justify-content: center;
+  }
+
+  :is(.view-cv, .view-profile) .intro {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    justify-content: center;
+    gap: var(--space-4);
+    inline-size: 36%;
+    overflow-y: auto;
+    padding: var(--space-5) clamp(2rem, 4vw, 4rem);
+    background: var(--marker);
+    color: var(--on-marker);
+  }
+
+  :is(.view-cv, .view-profile) h1 {
+    font-size: clamp(2.25rem, min(4.2vw, 9vh), 4.5rem);
+    line-height: 1.05;
+  }
+
+  :is(.view-cv, .view-profile) .lead {
+    color: var(--on-marker);
+    font-size: var(--text-lg);
+  }
+
+  .view-cv .drop {
+    padding-block: var(--space-3);
+  }
+
+  main:has(.view-results) {
+    max-inline-size: 96rem;
+  }
+
+  .search-layout {
+    grid-template-columns: 19rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 62rem) {
+  main:has(.view-cv, .view-profile) > :nth-last-child(2) {
+    margin-block-end: var(--space-3);
+  }
+
+  :is(.view-cv, .view-profile) .content,
+  .view-cv form {
+    gap: var(--space-3);
+  }
+
+  .view-home .how li {
+    padding-block: var(--space-2);
+  }
+}
+
+@media (min-width: 75rem) {
+  .top:has(nav) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .top:has(nav) .bar {
+    display: contents;
+  }
+
+  .top:has(nav) :is(.brand, nav, .language) {
+    grid-row: 1;
+  }
+
+  .top:has(nav) .brand {
+    grid-column: 1;
+  }
+
+  .top:has(nav) nav {
+    grid-column: 2;
+  }
+
+  .top:has(nav) .language {
+    grid-column: 3;
+  }
+
+  main:has(.view-profile) {
+    padding-inline-start: calc(30% + clamp(2rem, 3vw, 3rem));
+    padding-inline-end: clamp(2rem, 3vw, 3rem);
+  }
+
+  .view-profile {
+    grid-template-columns: minmax(0, 64rem);
+  }
+
+  .view-profile .intro {
+    inline-size: 30%;
+  }
+
+  .view-profile form > .plain {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .view-profile .group {
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .view-profile .group .stack {
+    gap: var(--space-3);
+  }
+
+  .view-profile .group .row > * {
+    flex: 1 1 100%;
+  }
+
+  .view-profile textarea {
+    max-block-size: 7.5rem;
+  }
+
+  .view-profile .foot {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--rule);
   }
 }
