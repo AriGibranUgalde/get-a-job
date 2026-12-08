@@ -9,7 +9,7 @@ export function Signature() {
   return (
     <div className="signature">
       <p>{t("app.name")}</p>
-      <p>{t("footer.developedBy", { name: CONTACT.name })}</p>
+      <p>{t("footer.developedBy", { name: CONTACT.shortName })}</p>
       <a href={`mailto:${CONTACT.email}`} dir="ltr">{CONTACT.email}</a>
     </div>
   );
