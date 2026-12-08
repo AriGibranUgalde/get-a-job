@@ -166,8 +166,8 @@ export default function Home() {
               {step === "cv" && <p className="lead">{t("app.description")}</p>}
               {step === "profile" && <p className="lead">{t("profile.intro")}</p>}
               {step === "results" && found && (
-                <div className="actions">
-                  <button className="button quiet" type="button" data-testid="refresh" disabled={busy} onClick={() => search(found.request, true)}>
+                <div className="actions paired">
+                  <button className="button" type="button" data-testid="refresh" disabled={busy} onClick={() => search(found.request, true)}>
                     {t("results.refresh")}
                   </button>
                   <button className="button quiet" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
