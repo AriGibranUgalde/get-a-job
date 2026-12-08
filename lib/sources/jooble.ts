@@ -12,7 +12,10 @@ type Listing = {
   company?: string;
   link: string;
   updated?: string;
+  source?: string;
 };
+
+const BLOCKED = /(^|\.)(jobleads|cronoshare)\./i;
 
 type Page = { jobs: Listing[] };
 
@@ -39,7 +42,8 @@ function toJob(listing: Listing, countries: string[]): Job {
   const description = stripHtml(listing.snippet ?? "");
   return {
     id: `jooble:${listing.id}`,
-    source: "Jooble",
+    source: listing.source || "Jooble",
+    via: listing.source ? "Jooble" : undefined,
     title,
     company: listing.company ?? "",
     url: listing.link,
@@ -64,6 +68,10 @@ export const jooble: Source = {
     const pages = await gather(terms, signal, (term, bounded) =>
       post(country, host, key, JSON.stringify({ keywords: term, location: region.trim() }), bounded),
     );
-    return pages.flatMap((page) => page.jobs.map((listing) => toJob(listing, general ? [] : [country]))).filter((job) => isWebUrl(job.url));
+    return pages
+      .flatMap((page) => page.jobs)
+      .filter((listing) => !BLOCKED.test(listing.source ?? ""))
+      .map((listing) => toJob(listing, general ? [] : [country]))
+      .filter((job) => isWebUrl(job.url));
   },
 };

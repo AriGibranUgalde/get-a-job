@@ -1,6 +1,6 @@
 # GET A JOB
 
-Subes tu CV, revisas el perfil detectado y obtienes vacantes de fuentes públicas ordenadas por coincidencia, cada una con enlace a su publicación original.
+Subes tu CV, revisas el perfil detectado y obtienes vacantes de fuentes públicas ordenadas por coincidencia, cada una con su origen y un enlace a su publicación.
 
 ## Qué hace
 
@@ -95,7 +95,7 @@ El segundo comando va en otra terminal. Para otra dirección, usa `E2E_URL`.
 
 ## Fuentes y atribución
 
-Cada vacante muestra el nombre de su fuente y enlaza a la publicación original, donde se hace la postulación. Condiciones leídas el 2026-12-07.
+Cada vacante muestra el nombre de su fuente y enlaza a su publicación. Las que llegan de Greenhouse, Lever, Ashby, Workable y Teamtailor van a la página de la empresa; las de Jooble pasan por Jooble antes del sitio de origen. Se descartan las que Jooble toma de JobLeads y Cronoshare. Condiciones leídas el 2026-12-07.
 
 | Fuente | Clave | Condiciones y puntos abiertos |
 | --- | --- | --- |

@@ -17,7 +17,7 @@ export function JobCard({ job, heading: Heading, note }: Props) {
     ["job.mode", job.mode ? t(`mode.${job.mode}`) : ""],
     ["job.years", job.minYears === null ? "" : new Intl.NumberFormat(locale).format(job.minYears)],
     ["job.date", date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : ""],
-    ["job.source", job.source],
+    ["job.source", job.via ? t("job.via", { source: job.source, via: job.via }) : job.source],
   ];
   const rated = job.score !== null;
   const over = job.overYears && <p className="over">{t("match.overYears")}</p>;

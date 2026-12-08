@@ -5,7 +5,7 @@ import es from "@/messages/es.json";
 export const SITE_URL = new URL(process.env.SITE_URL || "https://get-a-job.giblabs.dev").origin;
 export const TITLE = `${es["app.name"]} | Vacantes y empleos en México según tu CV`;
 export const DESCRIPTION =
-  "Busca empleo gratis con tu CV: vacantes para cualquier carrera, sobre todo en México, con enlace a la publicación original.";
+  "Busca empleo gratis con tu CV: vacantes para cualquier carrera, sobre todo en México, con enlace a cada publicación.";
 export const SHARE_ALT = `${es["app.name"]}: vacantes y empleos según tu CV`;
 export const SHARE_SIZE = { width: 1200, height: 630 };
 

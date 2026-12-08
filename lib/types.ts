@@ -21,6 +21,7 @@ export type Criteria = {
 export type Job = {
   id: string;
   source: string;
+  via?: string;
   title: string;
   company: string;
   url: string;

@@ -3,7 +3,7 @@ import { scoreJobs } from "@/lib/ai/score";
 import { searchTerms } from "@/lib/ai/terms";
 import { MAX_RESULTS } from "@/lib/client/results";
 import { externalLinks } from "@/lib/jobs/links";
-import { dedupe, filterJobs, rankLocally } from "@/lib/jobs/match";
+import { byScoreThenDirect, dedupe, filterJobs, rankLocally } from "@/lib/jobs/match";
 import { runSources } from "@/lib/jobs/run";
 import { allowAi } from "@/lib/limits";
 import { sources } from "@/lib/sources";
@@ -19,14 +19,12 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
   } else if (ranked.length) {
     try {
       const scores = new Map((await scoreJobs(criteria.profile, ranked, criteria.locale)).map((entry) => [entry.id, entry]));
-      ranked = ranked
-        .map((job) => ({ ...job, ...scores.get(job.id) }))
-        .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+      ranked = ranked.map((job) => ({ ...job, ...scores.get(job.id) }));
     } catch (error) {
       if (!(error instanceof AiUnavailable)) throw error;
       warnings.push({ code: "ai_unavailable", detail: error.reason });
     }
   }
-  const listed = ranked.slice(0, MAX_RESULTS).map((job) => ({ ...job, description: job.description.slice(0, 600) }));
+  const listed = ranked.sort(byScoreThenDirect).slice(0, MAX_RESULTS).map((job) => ({ ...job, description: job.description.slice(0, 600) }));
   return { jobs: listed, warnings, links: externalLinks(criteria) };
 }

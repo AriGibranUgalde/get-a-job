@@ -3,11 +3,19 @@ import { placement } from "@/lib/jobs/places";
 import { matchesRegion } from "@/lib/jobs/regions";
 import type { Criteria, Job, RankedJob } from "@/lib/types";
 
+const DIRECT = ["Greenhouse", "Lever", "Ashby", "Workable", "Teamtailor"];
+
+const isDirect = (job: Job) => !job.via && DIRECT.includes(job.source);
+
+export const byScoreThenDirect = (a: RankedJob, b: RankedJob) =>
+  (b.score ?? -1) - (a.score ?? -1) || Number(isDirect(b)) - Number(isDirect(a));
+
 export function dedupe(jobs: Job[]): Job[] {
   const seen = new Map<string, Job>();
   for (const job of jobs) {
     const key = [job.title, job.company, job.location].map((part) => fold(part).replace(/[^\p{L}\p{N}]/gu, "")).join("|");
-    if (!seen.has(key)) seen.set(key, job);
+    const kept = seen.get(key);
+    if (!kept || (isDirect(job) && !isDirect(kept))) seen.set(key, job);
   }
   return [...seen.values()];
 }
@@ -18,7 +26,7 @@ export function filterJobs(jobs: Job[], { modes, country, region }: Criteria): J
   return jobs.filter((job) => {
     if (job.mode && modes.length && !modes.includes(job.mode)) return false;
     if (country && placement(job, country) === "out") return false;
-    if (job.mode === "remote" || SEARCHED_BY_REGION.includes(job.source)) return true;
+    if (job.mode === "remote" || SEARCHED_BY_REGION.includes(job.via ?? job.source)) return true;
     return matchesRegion(job.location, region, country);
   });
 }
