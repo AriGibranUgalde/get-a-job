@@ -129,7 +129,7 @@ describe("privacy and brand", () => {
     await find(driver, "privacy-dialog");
     await click(driver, "privacy-close");
 
-    expect(await count(driver, "privacy-dialog")).toBe(0);
+    await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
     expect(await driver.getCurrentUrl()).toBe(url);
     expect(await (await find(driver, "profile-title")).getAttribute("value")).toBe("Nurse");
     expect(await hrefs(driver, "footer")).toContain("/privacidad");
