@@ -22,6 +22,7 @@
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: clamp(1.5rem, 1.15rem + 1.75vw, 2.25rem);
+  --text-hero: clamp(2.5rem, 1rem + 6vw, 4.5rem);
   --weight-regular: 400;
   --weight-bold: 700;
   --leading-tight: 1.25;
@@ -989,16 +990,54 @@ dl .wide {
   min-block-size: 2.75rem;
 }
 
-.about {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-block-start: var(--space-5);
-  color: var(--soft);
+.view-home h1 {
+  font-size: var(--text-hero);
+  line-height: 1.1;
 }
 
-.about h2 {
-  color: var(--ink);
+.view-home h1 span {
+  display: inline-block;
+  padding-inline: 0.18em;
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.view-home .intro {
+  gap: var(--space-4);
+}
+
+main:has(.view-home) .top .brand {
+  visibility: hidden;
+}
+
+.how {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+
+.how li {
+  position: relative;
+  padding-block: var(--space-3);
+  padding-inline-start: 2.5rem;
+  border-block-start: 1px solid var(--rule);
+  counter-increment: how;
+}
+
+.how li::before {
+  content: counter(how);
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--soft);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.how p {
+  color: var(--soft);
 }
 
 .site-foot {
@@ -1101,6 +1140,7 @@ dl .wide {
 }
 
 @media (min-width: 62rem) {
+  .view-home,
   .view-cv,
   .view-profile {
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--column));

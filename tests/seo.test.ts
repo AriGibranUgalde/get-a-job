@@ -78,7 +78,7 @@ describe("crawling files", () => {
 
   it("explains the site in every bundled language", () => {
     for (const catalog of Object.values(catalogs)) {
-      for (const key of ["about.title", "about.what", "about.how"]) expect(catalog).toHaveProperty([key]);
+      for (const key of ["about.title", "about.what", "home.cv", "home.profile", "home.results", "home.start"]) expect(catalog).toHaveProperty([key]);
     }
   });
 });

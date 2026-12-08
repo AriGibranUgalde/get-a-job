@@ -36,15 +36,21 @@ export const textOf = async (driver: WebDriver, id: string) => {
   return element.getText();
 };
 
-export async function open(driver: WebDriver) {
+export async function land(driver: WebDriver) {
   await driver.get(BASE_URL);
   await driver.executeScript("sessionStorage.clear()");
-  const input = await find(driver, "cv-input");
+  const start = await find(driver, "start");
   await driver.wait(
-    () => driver.executeScript<boolean>("return Object.keys(arguments[0]).some((key) => key.startsWith('__reactProps'))", input),
+    () => driver.executeScript<boolean>("return Object.keys(arguments[0]).some((key) => key.startsWith('__reactProps'))", start),
     WAIT,
     "page did not hydrate",
   );
+}
+
+export async function open(driver: WebDriver) {
+  await land(driver);
+  await click(driver, "start");
+  await find(driver, "cv-input");
 }
 
 export async function interceptFetch(driver: WebDriver, search: SearchResponse | null = null) {

@@ -16,6 +16,7 @@ import {
   hrefs,
   idle,
   interceptFetch,
+  land,
   open,
   releaseFetch,
   searchManually,
@@ -44,6 +45,20 @@ afterAll(async () => {
 });
 
 const choose = async (file: string) => (await find(driver, "cv-input")).sendKeys(file);
+
+describe("home page", () => {
+  beforeEach(() => land(driver));
+
+  it("explains the three steps and starts the process with the keyboard", async () => {
+    expect(await driver.findElements(By.css(".how li"))).toHaveLength(3);
+    expect(await count(driver, "cv-input")).toBe(0);
+    expect(await driver.findElements(By.css(".steps"))).toHaveLength(0);
+
+    await tabTo(driver, "start");
+    await driver.actions().sendKeys(Key.ENTER).perform();
+    await find(driver, "cv-input");
+  });
+});
 
 describe("CV step", () => {
   beforeEach(() => open(driver));
@@ -191,15 +206,15 @@ describe("privacy and brand", () => {
     await click(driver, "manual");
     await click(driver, "privacy-link");
     await driver.findElement(By.css('dialog [data-testid="brand"]')).click();
-    await find(driver, "cv-input");
+    await find(driver, "start");
 
     await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
   });
 
-  it("returns to the first step from the brand and keeps the results", async () => {
+  it("returns to the home page from the brand and keeps the results", async () => {
     await searchManually(driver, found);
     await click(driver, "brand");
-    await find(driver, "cv-input");
+    await click(driver, "start");
     await driver.findElement(By.css(".steps li:nth-child(3) button:enabled")).click();
 
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
@@ -266,6 +281,8 @@ describe("narrow screen", () => {
   };
 
   it("has no horizontal overflow at 375px on any step", async () => {
+    await land(driver);
+    await expectNoOverflow();
     await open(driver);
     await expectNoOverflow();
     await click(driver, "manual");
