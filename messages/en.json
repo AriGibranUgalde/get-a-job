@@ -118,5 +118,8 @@
   "privacy.browserTitle": "What stays in your browser",
   "privacy.session": "The searches made in this tab, with the profile used and the results, so they are not repeated. They are normally erased when you close the tab.",
   "privacy.language": "The language you choose in the selector.",
-  "privacy.cookies": "This app uses no cookies and no analytics."
+  "privacy.cookies": "This app uses no cookies and no analytics.",
+  "privacy.contactTitle": "Who is responsible and how to reach them",
+  "privacy.contactWho": "This person is responsible for this site and for the data it handles:",
+  "privacy.contactRights": "Write to that address to ask about your data, request access, correction or deletion, or object to its use. The app does not keep your CV or your profile."
 }

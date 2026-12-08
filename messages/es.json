@@ -118,5 +118,8 @@
   "privacy.browserTitle": "Qué queda en tu navegador",
   "privacy.session": "Las búsquedas de esta pestaña, con el perfil usado y sus resultados, para no repetirlas. Normalmente se borran al cerrar la pestaña.",
   "privacy.language": "El idioma que elijas en el selector.",
-  "privacy.cookies": "Esta aplicación no usa cookies ni herramientas de analítica."
+  "privacy.cookies": "Esta aplicación no usa cookies ni herramientas de analítica.",
+  "privacy.contactTitle": "Responsable y contacto",
+  "privacy.contactWho": "Esta persona es responsable de este sitio y de los datos que trata:",
+  "privacy.contactRights": "Escribe a ese correo para preguntar por tus datos, pedir acceso, corrección o eliminación, u oponerte a su uso. La app no guarda tu CV ni tu perfil."
 }

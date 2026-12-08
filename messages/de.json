@@ -118,5 +118,8 @@
   "privacy.browserTitle": "Was in deinem Browser bleibt",
   "privacy.session": "Die Suchen in diesem Tab mit verwendetem Profil und Ergebnissen, damit sie nicht wiederholt werden. Sie werden normalerweise beim Schließen des Tabs gelöscht.",
   "privacy.language": "Die Sprache, die du im Auswahlfeld wählst.",
-  "privacy.cookies": "Diese Anwendung nutzt keine Cookies und keine Analysewerkzeuge."
+  "privacy.cookies": "Diese Anwendung nutzt keine Cookies und keine Analysewerkzeuge.",
+  "privacy.contactTitle": "Verantwortliche Person und Kontakt",
+  "privacy.contactWho": "Diese Person ist für diese Website und die dabei verarbeiteten Daten verantwortlich:",
+  "privacy.contactRights": "Schreiben Sie an diese Adresse, um nach Ihren Daten zu fragen, Auskunft, Berichtigung oder Löschung zu verlangen oder der Nutzung zu widersprechen. Die App speichert weder Ihren Lebenslauf noch Ihr Profil."
 }

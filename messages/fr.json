@@ -118,5 +118,8 @@
   "privacy.browserTitle": "Ce qui reste dans votre navigateur",
   "privacy.session": "Les recherches faites dans cet onglet, avec le profil utilisé et les résultats, pour ne pas les répéter. Elles sont normalement effacées à la fermeture de l’onglet.",
   "privacy.language": "La langue que vous choisissez dans le sélecteur.",
-  "privacy.cookies": "Cette application n’utilise ni cookies ni outils d’analyse d’audience."
+  "privacy.cookies": "Cette application n’utilise ni cookies ni outils d’analyse d’audience.",
+  "privacy.contactTitle": "Responsable et contact",
+  "privacy.contactWho": "Cette personne est responsable de ce site et des données qu’il traite :",
+  "privacy.contactRights": "Écrivez à cette adresse pour poser une question sur vos données, demander l’accès, la correction ou la suppression, ou vous opposer à leur utilisation. L’application ne conserve ni votre CV ni votre profil."
 }

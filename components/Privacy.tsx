@@ -6,6 +6,8 @@ import { useI18n } from "@/components/I18nProvider";
 import { MachineNotice } from "@/components/MachineNotice";
 import { catalogs, format, type MessageKey } from "@/lib/i18n";
 
+const CONTACT = { name: "Ari Gibran Ugalde Resendiz", email: "gibran.ugalde@icloud.com" };
+
 const SECTIONS: [MessageKey, MessageKey[]][] = [
   ["privacy.cvTitle", ["privacy.pdf", "privacy.redaction"]],
   ["privacy.aiTitle", ["privacy.aiIntro", "privacy.aiCv", "privacy.aiProfile", "privacy.aiTerm"]],
@@ -45,6 +47,14 @@ export function PrivacyText({ original, level, titleId, originalLink, back }: Pr
           ))}
         </section>
       ))}
+      <section>
+        <Subtitle>{text("privacy.contactTitle")}</Subtitle>
+        <p>{text("privacy.contactWho")}</p>
+        <p dir="ltr">
+          {CONTACT.name}, <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        </p>
+        <p>{text("privacy.contactRights")}</p>
+      </section>
     </article>
   );
 }

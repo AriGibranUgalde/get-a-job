@@ -118,5 +118,8 @@
   "privacy.browserTitle": "Cosa resta nel tuo browser",
   "privacy.session": "Le ricerche fatte in questa scheda, con il profilo usato e i risultati, per non ripeterle. Di norma vengono cancellate quando chiudi la scheda.",
   "privacy.language": "La lingua che scegli nel selettore.",
-  "privacy.cookies": "Questa applicazione non usa cookie né strumenti di analisi."
+  "privacy.cookies": "Questa applicazione non usa cookie né strumenti di analisi.",
+  "privacy.contactTitle": "Responsabile e contatto",
+  "privacy.contactWho": "Questa persona è responsabile del sito e dei dati che tratta:",
+  "privacy.contactRights": "Scrivi a questo indirizzo per chiedere informazioni sui tuoi dati, richiederne l’accesso, la correzione o la cancellazione, o opporti al loro uso. L’app non conserva né il tuo CV né il tuo profilo."
 }

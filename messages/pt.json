@@ -118,5 +118,8 @@
   "privacy.browserTitle": "O que fica no seu navegador",
   "privacy.session": "As buscas feitas nesta aba, com o perfil usado e os resultados, para não repeti-las. Normalmente são apagadas quando você fecha a aba.",
   "privacy.language": "O idioma que você escolher no seletor.",
-  "privacy.cookies": "Este aplicativo não usa cookies nem ferramentas de análise."
+  "privacy.cookies": "Este aplicativo não usa cookies nem ferramentas de análise.",
+  "privacy.contactTitle": "Responsável e contato",
+  "privacy.contactWho": "Esta pessoa é responsável por este site e pelos dados que ele trata:",
+  "privacy.contactRights": "Escreva para esse e-mail para perguntar sobre seus dados, pedir acesso, correção ou exclusão, ou se opor ao uso. O app não guarda seu currículo nem seu perfil."
 }
