@@ -15,6 +15,7 @@ import { Signature } from "@/components/Signature";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
 import { screenAt, STEPS, type Step } from "@/lib/client/history";
 import { browserCountry, draftFromProfile, emptyDraft, searchRequest, type SearchRequest } from "@/lib/client/profile";
+import { resetTime } from "@/lib/client/reset";
 import { resultsTitle } from "@/lib/client/results";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
@@ -174,7 +175,7 @@ export default function Home() {
               )}
             </div>
             <div className="content stack">
-              {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
+              {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
               {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
               {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={searchDraft} />}
               {step === "results" && found && (

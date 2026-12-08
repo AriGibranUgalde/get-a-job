@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft, SearchRequest } from "@/lib/client/profile";
+import { resetTime } from "@/lib/client/reset";
 import type { MessageKey } from "@/lib/i18n";
 
 type Props = {
@@ -52,7 +53,7 @@ export function Filters({ draft, applied, busy, problem, announcement, onChange,
         <p className="hint">{t("filters.quota")} {t("profile.notice")}</p>
       </form>
       <div className="filters-foot">
-        {problem && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
+        {problem && <p className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
         <button className="button" form="filters-form" data-testid="apply-filters" aria-disabled={busy}>{t("filters.apply")}</button>
       </div>
       <p className="sr-only" role="status">{announcement}</p>
