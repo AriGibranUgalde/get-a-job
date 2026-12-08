@@ -242,13 +242,6 @@ h1:dir(rtl),
   cursor: default;
 }
 
-@media (max-width: 40rem) {
-  .steps button {
-    flex-direction: column;
-    gap: 0;
-  }
-}
-
 .view {
   display: grid;
   gap: var(--space-5);
@@ -725,6 +718,11 @@ a.button {
 }
 
 @media (max-width: 40rem) {
+  .steps button {
+    flex-direction: column;
+    gap: 0;
+  }
+
   .actions.paired .button {
     flex: 1 1 100%;
   }
@@ -1212,9 +1210,29 @@ main > :nth-last-child(2) {
   white-space: nowrap;
 }
 
+.view-results {
+  gap: var(--space-4);
+}
+
+.view-results .intro {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.view-results .actions .button {
+  flex: none;
+}
+
+a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 @media (min-width: 62rem) {
   .search-layout {
-    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-columns: 19rem minmax(0, 1fr);
     gap: var(--space-5);
   }
 
@@ -1247,29 +1265,7 @@ main > :nth-last-child(2) {
     inset-block-end: 0;
     padding-block: var(--space-2) 0.375rem;
   }
-}
 
-.view-results {
-  gap: var(--space-4);
-}
-
-.view-results .intro {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.view-results .actions .button {
-  flex: none;
-}
-
-a[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-
-@media (min-width: 62rem) {
   main:has(.view-home) {
     position: relative;
     max-inline-size: none;
@@ -1299,9 +1295,11 @@ a[aria-disabled="true"] {
   .view-home .how {
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-@media (min-width: 62rem) {
+  .view-home .how li {
+    padding-block: var(--space-2);
+  }
+
   main:has(.view-cv, .view-profile) {
     max-inline-size: none;
     padding-inline: calc(36% + clamp(2rem, 4vw, 4rem)) clamp(2rem, 4vw, 4rem);
@@ -1343,16 +1341,6 @@ a[aria-disabled="true"] {
     padding-block: var(--space-3);
   }
 
-  main:has(.view-results) {
-    max-inline-size: 96rem;
-  }
-
-  .search-layout {
-    grid-template-columns: 19rem minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 62rem) {
   main:has(.view-cv, .view-profile) > :nth-last-child(2) {
     margin-block-end: var(--space-3);
   }
@@ -1362,8 +1350,8 @@ a[aria-disabled="true"] {
     gap: var(--space-3);
   }
 
-  .view-home .how li {
-    padding-block: var(--space-2);
+  main:has(.view-results) {
+    max-inline-size: 96rem;
   }
 }
 
