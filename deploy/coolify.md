@@ -4,7 +4,7 @@ Cuando las pruebas pasan en `main`, el trabajo `deploy-coolify` de GitHub Action
 
 El usuario del túnel es `coolify-tunnel`: sin shell y sin más reenvíos que ese puerto. No uses `ubuntu` para esto, porque tiene `sudo`.
 
-Estos pasos no se han probado en el servidor real. Los comandos `gh` se ejecutan desde la carpeta del proyecto.
+Probado en el servidor real el 2026-12-08. Los comandos `gh` se ejecutan desde la carpeta del proyecto.
 
 ## 1. Crear la llave (en tu equipo)
 
