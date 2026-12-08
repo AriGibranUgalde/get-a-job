@@ -47,7 +47,7 @@ export type RankedJob = Job & {
   overYears: boolean;
 };
 
-export type Warning = { code: "source_failed" | "ai_unavailable"; detail: string };
+export type Warning = { code: "source_failed" | "source_partial" | "ai_unavailable"; detail: string };
 
 export type SearchResponse = {
   jobs: RankedJob[];

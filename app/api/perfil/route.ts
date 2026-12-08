@@ -3,7 +3,7 @@ import { readProfile } from "@/lib/ai/profile";
 import { readJson } from "@/lib/body";
 import { MAX_CHARS } from "@/lib/cv/pdf";
 import { redactContacts } from "@/lib/cv/redact";
-import { allow, clientIp } from "@/lib/limits";
+import { charge, clientIp } from "@/lib/limits";
 
 export async function POST(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") {
@@ -15,13 +15,13 @@ export async function POST(request: Request) {
   if (typeof text !== "string" || !text.trim() || text.length > MAX_CHARS) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
-  if (!(await allow("perfil", clientIp(request)))) {
-    return Response.json({ error: "limit" }, { status: 429 });
-  }
+  const refund = await charge("perfil", clientIp(request));
+  if (typeof refund === "string") return Response.json({ error: refund }, { status: 429 });
   try {
     return Response.json({ profile: await readProfile(redactContacts(text)) });
   } catch (error) {
     if (!(error instanceof AiUnavailable)) throw error;
+    await refund().catch(console.error);
     return Response.json({ error: "ai_unavailable" }, { status: 503 });
   }
 }

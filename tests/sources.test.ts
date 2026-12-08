@@ -75,6 +75,6 @@ describe("runSources", () => {
       { name: "lenta", search: () => new Promise(() => {}) },
       { name: "sana", search: async () => [{ id: "a" } as Job] },
     ];
-    expect(await runSources(sources, criteria, 20)).toEqual({ jobs: [{ id: "a" }], failed: ["rota", "lenta"] });
+    expect(await runSources(sources, criteria, 20)).toEqual({ jobs: [{ id: "a" }], failed: ["rota", "lenta"], partial: [] });
   });
 });

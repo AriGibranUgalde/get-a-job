@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { allow, clientIp, createStore, type Store } from "@/lib/limits";
+import { describe, expect, it, vi } from "vitest";
+import { allow, allowAi, clientIp, createStore, type Store } from "@/lib/limits";
 
 describe("limits", () => {
   it("allows five profile readings per IP and day", async () => {
@@ -28,6 +28,41 @@ describe("limits", () => {
     const dir = mkdtempSync(join(tmpdir(), "store-"));
     await createStore(dir).set("k", "v");
     expect(await createStore(dir).get("k")).toBe("v");
+  });
+  it.each(["", "{\"a\":", "null"])("starts empty and keeps a damaged file aside: %j", async (content) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dir = mkdtempSync(join(tmpdir(), "store-"));
+    writeFileSync(join(dir, "store.json"), content);
+    expect(await allow("perfil", "1.1.1.1", createStore(dir))).toBe(true);
+    expect(readFileSync(join(dir, "store.json.damaged"), "utf8")).toBe(content);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+  it("does not hide a file it cannot read", () => {
+    const dir = mkdtempSync(join(tmpdir(), "store-"));
+    mkdirSync(join(dir, "store.json"));
+    expect(() => createStore(dir)).toThrow("EISDIR");
+    expect(existsSync(join(dir, "store.json.damaged"))).toBe(false);
+  });
+  it.each(["perfil", "busqueda", "traduccion"] as const)("does not rewrite the file for a refused %s", async (scope) => {
+    const dir = mkdtempSync(join(tmpdir(), "store-"));
+    const file = join(dir, "store.json");
+    const store = createStore(dir);
+    while (await allow(scope, "1.1.1.1", store));
+    utimesSync(file, 0, 0);
+    expect(await allow(scope, "1.1.1.1", store)).toBe(false);
+    expect(statSync(file).mtimeMs).toBe(0);
+  });
+  it("does not rewrite the file once a site cap is used up", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "store-"));
+    const file = join(dir, "store.json");
+    const store = createStore(dir);
+    for (let i = 0; i < 14; i++) await allow("perfil", `1.1.2.${i}`, store);
+    for (let i = 0; i < 22; i++) await allowAi("busqueda", store);
+    utimesSync(file, 0, 0);
+    expect(await allow("perfil", "1.1.3.1", store)).toBe(false);
+    expect(await allowAi("busqueda", store)).toBe(false);
+    expect(statSync(file).mtimeMs).toBe(0);
   });
   it("forgets expired values", async () => {
     const store = createStore();

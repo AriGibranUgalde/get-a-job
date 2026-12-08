@@ -4,7 +4,7 @@ import { isIPv6 } from "node:net";
 import { join } from "node:path";
 
 export type Store = {
-  incr(key: string, ttlSeconds: number): Promise<number>;
+  incr(key: string, ttlSeconds: number, by?: number): Promise<number>;
   get(key: string): Promise<string | null>;
   set(key: string, value: string, ttlSeconds?: number): Promise<void>;
 };
@@ -12,11 +12,19 @@ export type Store = {
 type Entry = { value: string; expires: number | null };
 
 function load(file: string): [string, Entry][] {
+  let text: string;
   try {
-    return Object.entries(JSON.parse(readFileSync(file, "utf8")));
+    text = readFileSync(file, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
+  }
+  try {
+    return Object.entries(JSON.parse(text));
+  } catch (error) {
+    console.error(error);
+    renameSync(file, `${file}.damaged`);
+    return [];
   }
 }
 
@@ -62,9 +70,9 @@ export function createStore(dir?: string): Store {
   const expiry = (ttl?: number) => (ttl === undefined ? null : Date.now() + ttl * 1000);
 
   return {
-    async incr(key, ttl) {
+    async incr(key, ttl, by = 1) {
       const entry = live(key);
-      const next = Number(entry?.value ?? 0) + 1;
+      const next = Number(entry?.value ?? 0) + by;
       save(key, String(next), entry ? entry.expires : expiry(ttl));
       return next;
     },
@@ -93,12 +101,17 @@ async function secret(store: Store): Promise<string> {
 
 const DAILY = { perfil: 5, busqueda: 20, traduccion: 3 };
 const DAILY_TOTAL = { perfil: 14, busqueda: 22, traduccion: 3, terminos: 20 };
+const ATTEMPTS = { own: 10, total: 28 };
 
 type Scope = keyof typeof DAILY_TOTAL;
+export type Refusal = "limit" | "site_limit";
+type Counter = { key: string; limit: number; refusal: Refusal; kept?: boolean };
 
 const JOOBLE_DAILY = 90;
 
 const today = () => new Date().toISOString().slice(0, 10);
+
+const counterKey = (name: string, who = "all") => `${name}:${today()}:${who}`;
 
 function network(ip: string): string {
   const address = ip.split("%")[0];
@@ -112,10 +125,15 @@ function network(ip: string): string {
   return (mapped ? groups.slice(6) : groups.slice(0, 4)).join(":");
 }
 
+const spent = async (store: Store, key: string, limit: number) => Number(await store.get(key)) >= limit;
+
 async function within(name: string, limit: number, store?: Store): Promise<boolean> {
   try {
-    return (await (store ?? getStore()).incr(`${name}:${today()}:all`, 86_400)) <= limit;
-  } catch {
+    const target = store ?? getStore();
+    const key = counterKey(name);
+    return !(await spent(target, key, limit)) && (await target.incr(key, 86_400)) <= limit;
+  } catch (error) {
+    console.error(error);
     return false;
   }
 }
@@ -124,13 +142,34 @@ export const allowAi = (scope: Scope, store?: Store) => within(scope, DAILY_TOTA
 
 export const allowJooble = (country: string, store?: Store) => within(`jooble-${country}`, JOOBLE_DAILY, store);
 
+async function giveBack(store: Store, counters: Counter[]) {
+  for (const { key } of counters) if (Number(await store.get(key)) > 0) await store.incr(key, 86_400, -1);
+}
+
+export async function charge(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<Refusal | (() => Promise<void>)> {
+  const target = store ?? getStore();
+  const who = createHmac("sha256", await secret(target)).update(network(ip)).digest("hex");
+  const counters: Counter[] = [{ key: counterKey(scope, who), limit: DAILY[scope], refusal: "limit" }];
+  if (scope === "perfil") counters.push({ key: counterKey("perfil-intentos", who), limit: ATTEMPTS.own, refusal: "limit", kept: true });
+  if (scope !== "busqueda") counters.push({ key: counterKey(scope), limit: DAILY_TOTAL[scope], refusal: "site_limit" });
+  if (scope === "perfil") counters.push({ key: counterKey("perfil-intentos"), limit: ATTEMPTS.total, refusal: "site_limit", kept: true });
+  for (const { key, limit, refusal } of counters) if (await spent(target, key, limit)) return refusal;
+  const taken: Counter[] = [];
+  for (const counter of counters) {
+    taken.push(counter);
+    if ((await target.incr(counter.key, 86_400)) > counter.limit) {
+      await giveBack(target, taken);
+      return counter.refusal;
+    }
+  }
+  return () => giveBack(target, taken.filter((counter) => !counter.kept));
+}
+
 export async function allow(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<boolean> {
   try {
-    const target = store ?? getStore();
-    const who = createHmac("sha256", await secret(target)).update(network(ip)).digest("hex");
-    if ((await target.incr(`${scope}:${today()}:${who}`, 86_400)) > DAILY[scope]) return false;
-    return scope === "busqueda" || (await allowAi(scope, target));
-  } catch {
+    return typeof (await charge(scope, ip, store)) === "function";
+  } catch (error) {
+    console.error(error);
     return false;
   }
 }

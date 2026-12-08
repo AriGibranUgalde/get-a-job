@@ -50,6 +50,12 @@ describe("analyzeCv", () => {
     expect(await analyzeCv(pdf, async () => text)).toEqual({ error });
   });
 
+  it("tells the site's daily cap apart from the visitor's", async () => {
+    fetchMock.mockResolvedValueOnce(reply(429, { error: "site_limit" })).mockResolvedValueOnce(reply(429, { error: "limit" }));
+    expect(await analyzeCv(pdf, async () => text)).toEqual({ error: "site_limit" });
+    expect(await analyzeCv(pdf, async () => text)).toEqual({ error: "limit" });
+  });
+
   it("reports a network failure", async () => {
     fetchMock.mockRejectedValue(new TypeError("offline"));
     expect(await analyzeCv(pdf, async () => text)).toEqual({ error: "failed" });
@@ -78,9 +84,9 @@ describe("searchJobs", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps a response with a failed source for ten minutes", async () => {
+  it.each([failed, { code: "source_partial", detail: "Lever" }])("keeps a response with $code for ten minutes", async (warning) => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const partial = { ...found, warnings: [failed] };
+    const partial = { ...found, warnings: [warning] };
     fetchMock.mockImplementation(async () => reply(200, partial));
     await searchJobs(request);
     vi.advanceTimersByTime(9 * 60_000);

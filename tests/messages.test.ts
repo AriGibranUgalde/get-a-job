@@ -16,7 +16,7 @@ describe("messages", () => {
   });
 
   it("has a message for every client error", () => {
-    const cv = ["not_pdf", "too_big", "too_many_pages", "no_text", "unreadable", "invalid", "limit", "ai_unavailable", "failed"];
+    const cv = ["not_pdf", "too_big", "too_many_pages", "no_text", "unreadable", "invalid", "limit", "site_limit", "ai_unavailable", "failed"];
     for (const code of cv) expect(catalogs.es).toHaveProperty([`error.${code}`]);
     for (const code of ["invalid", "limit", "failed"]) expect(catalogs.es).toHaveProperty([`searchError.${code}`]);
   });

@@ -8,6 +8,7 @@ const sources: Source[] = [];
 vi.mock("@/lib/sources", () => ({ sources }));
 
 const { AiUnavailable } = await import("@/lib/ai/groq");
+const { gather } = await import("@/lib/jobs/run");
 const { searchTerms } = await import("@/lib/ai/terms");
 const { scoreJobs } = await import("@/lib/ai/score");
 const { search } = await import("@/lib/jobs/search");
@@ -83,6 +84,29 @@ describe("search", () => {
     expect(result.jobs).toHaveLength(15);
     expect(result.jobs[0]).toMatchObject({ id: "11", score: 0 });
     expect(result.jobs.slice(1).every((j) => j.score === null)).toBe(true);
+  });
+  it("cuts the list by relevance before putting direct jobs first", async () => {
+    const direct = Array.from({ length: 70 }, (_, i) => job(`d${i}`, { source: "Greenhouse" }));
+    const relevant = job("j", { source: "Jooble", description: "Excel" });
+    sources[0] = working([...direct, relevant]);
+    scores = [];
+    const result = await search(input);
+    expect(result.jobs).toHaveLength(60);
+    expect(result.jobs.at(-1)?.id).toBe("j");
+  });
+  it("sends one calm warning for all the sources that answered in part", async () => {
+    const partly = (name: string): Source => ({
+      name,
+      search: async (_criteria, signal) =>
+        (await gather([1, 0], signal, async (item) => {
+          if (!item) throw new Error("500 x");
+          return job(name);
+        })),
+    });
+    sources.splice(0, 1, partly("Uno"), partly("Dos"));
+    const result = await search(input);
+    expect(result.jobs).toHaveLength(2);
+    expect(result.warnings).toEqual([{ code: "source_partial", detail: "Uno, Dos" }]);
   });
   it("asks for reasons in the requested language", async () => {
     await scoreJobs(profile, [{ ...job("1"), score: null, reason: null, missing: [], overYears: false }], "pt-BR");

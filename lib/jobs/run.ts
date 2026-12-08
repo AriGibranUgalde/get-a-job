@@ -5,6 +5,7 @@ const MAX_CHARS = 60_000_000;
 const FETCH_MS = 30_000;
 const cache = new Map<string, { expires: number; size: number; data: unknown }>();
 const pending = new Map<string, Promise<unknown>>();
+const incomplete = new WeakSet<AbortSignal>();
 let chars = 0;
 
 export function clearCache() {
@@ -80,21 +81,21 @@ export async function gather<T, R>(
   const results = await Promise.allSettled(items.map((item) => one(item, bounded)));
   const answered = results.filter((result) => result.status === "fulfilled");
   if (!answered.length && results.length) throw (results[0] as PromiseRejectedResult).reason;
+  const missed = results.some((result) => result.status === "rejected" && !String(result.reason?.message).startsWith("404 "));
+  if (missed) incomplete.add(signal);
   return answered.map((result) => result.value);
 }
 
 export async function runSources(sources: Source[], criteria: Criteria, timeoutMs = 8000) {
-  const results = await Promise.allSettled(
-    sources.map((source) => {
-      const signal = AbortSignal.timeout(timeoutMs);
-      return within(source.search(criteria, signal), signal);
-    }),
-  );
+  const signals = sources.map(() => AbortSignal.timeout(timeoutMs));
+  const results = await Promise.allSettled(sources.map((source, index) => within(source.search(criteria, signals[index]), signals[index])));
   const jobs: Job[] = [];
   const failed: string[] = [];
+  const partial: string[] = [];
   results.forEach((result, index) => {
-    if (result.status === "fulfilled") jobs.push(...result.value);
-    else failed.push(sources[index].name);
+    if (result.status === "rejected") return failed.push(sources[index].name);
+    jobs.push(...result.value);
+    if (incomplete.has(signals[index])) partial.push(sources[index].name);
   });
-  return { jobs, failed };
+  return { jobs, failed, partial };
 }

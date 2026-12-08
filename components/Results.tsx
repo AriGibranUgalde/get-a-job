@@ -7,6 +7,12 @@ import { groupJobs, PAGE_SIZE, SCORED_LIMIT } from "@/lib/client/results";
 import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob, SearchResponse } from "@/lib/types";
 
+const NOTICES = {
+  source_failed: "results.sourceFailed",
+  source_partial: "results.sourcePartial",
+  ai_unavailable: "results.aiUnavailable",
+} as const;
+
 export function Results({ response, busy }: { response: SearchResponse; busy: boolean }) {
   const { t } = useI18n();
   const { jobs, warnings } = response;
@@ -47,9 +53,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
     <div ref={root} className="results stack" aria-busy={busy}>
       {warnings.map((warning) => (
         <p key={`${warning.code}:${warning.detail}`} className="notice" data-testid="notice" role="status">
-          {warning.code === "source_failed"
-            ? t("results.sourceFailed", { source: warning.detail })
-            : t("results.aiUnavailable")}
+          {t(NOTICES[warning.code], { source: warning.detail })}
         </p>
       ))}
       {jobs.length === 0 ? (

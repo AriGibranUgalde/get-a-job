@@ -3,7 +3,7 @@ import type { SearchRequest } from "@/lib/client/profile";
 import type { Profile, SearchResponse } from "@/lib/types";
 
 export type SearchError = "invalid" | "limit" | "failed";
-export type ProfileError = CvError | SearchError | "ai_unavailable";
+export type ProfileError = CvError | SearchError | "ai_unavailable" | "site_limit";
 
 const STATUS: Record<number, "invalid" | "limit" | "ai_unavailable"> = { 400: "invalid", 429: "limit", 503: "ai_unavailable" };
 
@@ -15,7 +15,11 @@ async function post(url: string, body: unknown) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(60_000),
     });
-    return response.ok ? { data: await response.json() } : { error: STATUS[response.status] ?? ("failed" as const) };
+    if (response.ok) return { data: await response.json() };
+    if (response.status === 429 && (await response.json().catch(() => null))?.error === "site_limit") {
+      return { error: "site_limit" as const };
+    }
+    return { error: STATUS[response.status] ?? ("failed" as const) };
   } catch {
     return { error: "failed" as const };
   }
@@ -53,11 +57,12 @@ export async function searchJobs(request: SearchRequest, fresh = false): Promise
   const hit = fresh ? null : stored(key);
   if (hit) return { response: hit };
   const result = await post("/api/vacantes", request);
-  if (result.error) return { error: result.error === "ai_unavailable" ? "failed" : result.error };
+  if (result.error === "ai_unavailable") return { error: "failed" };
+  if (result.error) return { error: result.error === "site_limit" ? "limit" : result.error };
   const response = result.data as SearchResponse;
   if (!Array.isArray(response?.jobs) || !Array.isArray(response.warnings) || !Array.isArray(response.links)) return { error: "failed" };
   try {
-    if (response.warnings.every((warning) => warning.code === "source_failed")) {
+    if (response.warnings.every((warning) => warning.code !== "ai_unavailable")) {
       const expires = response.warnings.length ? Date.now() + PARTIAL_LIFE : undefined;
       sessionStorage.setItem(key, JSON.stringify({ ...response, expires }));
     } else {

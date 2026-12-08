@@ -11,8 +11,9 @@ import type { Criteria, SearchResponse, Warning } from "@/lib/types";
 
 export async function search(input: Omit<Criteria, "terms">): Promise<SearchResponse> {
   const criteria = { ...input, terms: await searchTerms(input.profile.title, input.country) };
-  const { jobs, failed } = await runSources(sources, criteria);
+  const { jobs, failed, partial } = await runSources(sources, criteria);
   const warnings: Warning[] = failed.map((detail) => ({ code: "source_failed", detail }));
+  if (partial.length) warnings.push({ code: "source_partial", detail: partial.join(", ") });
   let ranked = rankLocally(filterJobs(dedupe(jobs), criteria), criteria);
   if (ranked.length && !(await allowAi("busqueda"))) {
     warnings.push({ code: "ai_unavailable", detail: "quota" });
@@ -25,6 +26,6 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
       warnings.push({ code: "ai_unavailable", detail: error.reason });
     }
   }
-  const listed = ranked.sort(byScoreThenDirect).slice(0, MAX_RESULTS).map((job) => ({ ...job, description: job.description.slice(0, 600) }));
+  const listed = ranked.slice(0, MAX_RESULTS).sort(byScoreThenDirect).map((job) => ({ ...job, description: job.description.slice(0, 600) }));
   return { jobs: listed, warnings, links: externalLinks(criteria) };
 }

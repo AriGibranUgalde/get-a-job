@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearCache, gather } from "@/lib/jobs/run";
+import { clearCache, gather, runSources } from "@/lib/jobs/run";
 import { getonbrd } from "@/lib/sources/getonbrd";
 import { himalayas } from "@/lib/sources/himalayas";
 import { jobicy } from "@/lib/sources/jobicy";
@@ -47,4 +47,18 @@ describe("gather", () => {
       item ? Promise.resolve(item) : new Promise<number>((_, reject) => bounded.addEventListener("abort", () => reject(bounded.reason)));
     expect(await gather([0, 1], signal(), one, 20)).toEqual([1]);
   }, 1000);
+  const answering = (name: string, error?: string): Source => ({
+    name,
+    search: async (_criteria, bounded) => {
+      await gather(["ok", "other"], bounded, async (item) => {
+        if (item === "other" && error) throw new Error(error);
+        return item;
+      });
+      return [];
+    },
+  });
+  it("names the sources that answered only in part, not the ones with a board that is gone", async () => {
+    const sources = [answering("whole"), answering("slow", "timeout"), answering("gone", "404 a.com")];
+    expect(await runSources(sources, criteria)).toEqual({ jobs: [], failed: [], partial: ["slow"] });
+  });
 });
