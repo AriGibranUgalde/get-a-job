@@ -1,6 +1,6 @@
 import type { Criteria, Job, Source } from "@/lib/types";
 
-const MAX_ENTRIES = 200;
+const MAX_ENTRIES = 600;
 const MAX_CHARS = 60_000_000;
 const FETCH_MS = 30_000;
 const cache = new Map<string, { expires: number; size: number; data: unknown }>();
@@ -18,45 +18,69 @@ function within<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   return Promise.race([promise, expired]);
 }
 
-function drop(url: string) {
-  chars -= cache.get(url)?.size ?? 0;
-  cache.delete(url);
+function drop(key: string) {
+  chars -= cache.get(key)?.size ?? 0;
+  cache.delete(key);
 }
 
-function store(url: string, json: string, ttlSeconds: number): unknown {
+function store(key: string, json: string, ttlSeconds: number): unknown {
   const data: unknown = JSON.parse(json);
-  drop(url);
+  drop(key);
   while (cache.size && (cache.size >= MAX_ENTRIES || chars + json.length > MAX_CHARS)) drop(cache.keys().next().value!);
-  cache.set(url, { expires: Date.now() + ttlSeconds * 1000, size: json.length, data });
+  cache.set(key, { expires: Date.now() + ttlSeconds * 1000, size: json.length, data });
   chars += json.length;
   return data;
 }
 
-async function download(url: string, parse: (data: unknown) => unknown): Promise<string> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_MS), cache: "no-store" });
-  if (!response.ok) throw new Error(`${response.status} ${new URL(url).host}`);
-  return JSON.stringify(parse(await response.json()));
+export async function cached(
+  key: string,
+  signal: AbortSignal,
+  load: (timeout: AbortSignal) => Promise<unknown>,
+  ttlSeconds = 3600,
+): Promise<unknown> {
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.data;
+  signal.throwIfAborted();
+  let request = pending.get(key);
+  if (!request) {
+    const started: Promise<unknown> = load(AbortSignal.timeout(FETCH_MS))
+      .then((data) => {
+        const json = JSON.stringify(data);
+        return pending.get(key) === started ? store(key, json, ttlSeconds) : JSON.parse(json);
+      })
+      .finally(() => {
+        if (pending.get(key) === started) pending.delete(key);
+      });
+    pending.set(key, (request = started));
+  }
+  return within(request, signal);
 }
 
-export async function cachedJson(
+export function cachedJson(
   url: string,
   signal: AbortSignal,
   ttlSeconds = 3600,
   parse: (data: unknown) => unknown = (data) => data,
 ): Promise<unknown> {
-  const hit = cache.get(url);
-  if (hit && hit.expires > Date.now()) return hit.data;
-  signal.throwIfAborted();
-  let request = pending.get(url);
-  if (!request) {
-    const started: Promise<unknown> = download(url, parse)
-      .then((json) => (pending.get(url) === started ? store(url, json, ttlSeconds) : JSON.parse(json)))
-      .finally(() => {
-        if (pending.get(url) === started) pending.delete(url);
-      });
-    pending.set(url, (request = started));
-  }
-  return within(request, signal);
+  const load = async (timeout: AbortSignal) => {
+    const response = await fetch(url, { signal: timeout, cache: "no-store" });
+    if (!response.ok) throw new Error(`${response.status} ${new URL(url).host}`);
+    return parse(await response.json());
+  };
+  return cached(url, signal, load, ttlSeconds);
+}
+
+export async function gather<T, R>(
+  items: T[],
+  signal: AbortSignal,
+  one: (item: T, bounded: AbortSignal) => Promise<R>,
+  waitMs = 7000,
+): Promise<R[]> {
+  const bounded = AbortSignal.any([signal, AbortSignal.timeout(waitMs)]);
+  const results = await Promise.allSettled(items.map((item) => one(item, bounded)));
+  const answered = results.filter((result) => result.status === "fulfilled");
+  if (!answered.length && results.length) throw (results[0] as PromiseRejectedResult).reason;
+  return answered.map((result) => result.value);
 }
 
 export async function runSources(sources: Source[], criteria: Criteria, timeoutMs = 8000) {

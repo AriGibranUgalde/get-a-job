@@ -1,5 +1,6 @@
+import { isoDate } from "@/lib/jobs/dates";
 import { countryCode, extractMinYears, isWebUrl, stripHtml } from "@/lib/jobs/normalize";
-import { cachedJson } from "@/lib/jobs/run";
+import { cachedJson, gather } from "@/lib/jobs/run";
 import type { Job, Source } from "@/lib/types";
 
 type Listing = {
@@ -26,7 +27,7 @@ function toJob(listing: Listing): Job {
     countries: codes.length === places.length ? codes : [],
     mode: "remote",
     minYears: extractMinYears(description),
-    publishedAt: listing.pubDate ? new Date(listing.pubDate).toISOString() : null,
+    publishedAt: isoDate(listing.pubDate),
     description,
   };
 }
@@ -34,14 +35,11 @@ function toJob(listing: Listing): Job {
 export const jobicy: Source = {
   name: "Jobicy",
   async search({ terms }, signal) {
-    const pages = await Promise.all(
-      terms
-        .filter((term) => term.length >= 2 && term.length <= 140)
-        .map((term) => {
-          const query = new URLSearchParams({ tag: term, count: "50" });
-          return cachedJson(`https://jobicy.com/api/jobs?${query}`, signal) as Promise<{ jobs: Listing[] }>;
-        }),
-    );
+    const usable = terms.filter((term) => term.length >= 2 && term.length <= 140);
+    const pages = await gather(usable, signal, (term, bounded) => {
+      const query = new URLSearchParams({ tag: term, count: "50" });
+      return cachedJson(`https://jobicy.com/api/jobs?${query}`, bounded) as Promise<{ jobs: Listing[] }>;
+    });
     return pages.flatMap((page) => page.jobs.map(toJob)).filter((job) => isWebUrl(job.url));
   },
 };

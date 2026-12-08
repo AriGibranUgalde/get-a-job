@@ -1,5 +1,6 @@
+import { isoDate } from "@/lib/jobs/dates";
 import { countryCode, extractMinYears, isWebUrl, stripHtml } from "@/lib/jobs/normalize";
-import { cachedJson } from "@/lib/jobs/run";
+import { cachedJson, gather } from "@/lib/jobs/run";
 import type { Job, Source } from "@/lib/types";
 
 type Listing = {
@@ -27,7 +28,7 @@ function toJob(listing: Listing): Job {
     countries: codes.length === places.length ? codes : [],
     mode: "remote",
     minYears: extractMinYears(description),
-    publishedAt: listing.pubDate ? new Date(listing.pubDate * 1000).toISOString() : null,
+    publishedAt: isoDate((listing.pubDate ?? 0) * 1000),
     description,
   };
 }
@@ -35,12 +36,10 @@ function toJob(listing: Listing): Job {
 export const himalayas: Source = {
   name: "Himalayas",
   async search({ terms, country }, signal) {
-    const pages = await Promise.all(
-      terms.map((term) => {
-        const query = new URLSearchParams({ q: term, ...(country && { country }) });
-        return cachedJson(`https://himalayas.app/jobs/api/search?${query}`, signal) as Promise<{ jobs: Listing[] }>;
-      }),
-    );
+    const pages = await gather(terms, signal, (term, bounded) => {
+      const query = new URLSearchParams({ q: term, ...(country && { country }) });
+      return cachedJson(`https://himalayas.app/jobs/api/search?${query}`, bounded) as Promise<{ jobs: Listing[] }>;
+    });
     return pages
       .flatMap((page) => page.jobs)
       .filter((listing) => !listing.expiryDate || listing.expiryDate * 1000 > Date.now())

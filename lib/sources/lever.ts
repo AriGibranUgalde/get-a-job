@@ -1,4 +1,5 @@
 import companies from "@/config/ats-extra.json";
+import { isoDate } from "@/lib/jobs/dates";
 import { extractMinYears, modeFromText, stripHtml } from "@/lib/jobs/normalize";
 import { fromCompanies } from "@/lib/sources/companies";
 import type { Job, Source } from "@/lib/types";
@@ -33,7 +34,7 @@ function toJob(listing: Listing, company: string): Job {
     countries: single && listing.country ? [listing.country] : [],
     mode: modeFromText(listing.workplaceType ?? ""),
     minYears: extractMinYears(description),
-    publishedAt: listing.createdAt ? new Date(listing.createdAt).toISOString() : null,
+    publishedAt: isoDate(listing.createdAt),
     description,
   };
 }

@@ -1,4 +1,5 @@
 import companies from "@/config/companies.json";
+import { isoDate } from "@/lib/jobs/dates";
 import { countryCode, extractMinYears, modeFromText, stripHtml } from "@/lib/jobs/normalize";
 import { fromCompanies } from "@/lib/sources/companies";
 import type { Job, Source, WorkMode } from "@/lib/types";
@@ -72,7 +73,7 @@ function toJob(listing: Listing, company: string): Job {
     countries: countriesOf(location),
     mode: modeOf(listing, segments, description),
     minYears: extractMinYears(description),
-    publishedAt: listing.first_published ? new Date(listing.first_published).toISOString() : null,
+    publishedAt: isoDate(listing.first_published),
     description,
   };
 }

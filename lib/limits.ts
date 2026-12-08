@@ -96,6 +96,8 @@ const DAILY_TOTAL = { perfil: 14, busqueda: 22, traduccion: 3, terminos: 20 };
 
 type Scope = keyof typeof DAILY_TOTAL;
 
+const JOOBLE_DAILY = 90;
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 function network(ip: string): string {
@@ -110,13 +112,17 @@ function network(ip: string): string {
   return (mapped ? groups.slice(6) : groups.slice(0, 4)).join(":");
 }
 
-export async function allowAi(scope: Scope, store?: Store): Promise<boolean> {
+async function within(name: string, limit: number, store?: Store): Promise<boolean> {
   try {
-    return (await (store ?? getStore()).incr(`${scope}:${today()}:all`, 86_400)) <= DAILY_TOTAL[scope];
+    return (await (store ?? getStore()).incr(`${name}:${today()}:all`, 86_400)) <= limit;
   } catch {
     return false;
   }
 }
+
+export const allowAi = (scope: Scope, store?: Store) => within(scope, DAILY_TOTAL[scope], store);
+
+export const allowJooble = (country: string, store?: Store) => within(`jooble-${country}`, JOOBLE_DAILY, store);
 
 export async function allow(scope: keyof typeof DAILY, ip: string, store?: Store): Promise<boolean> {
   try {

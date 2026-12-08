@@ -1,4 +1,7 @@
+import { isoDate } from "@/lib/jobs/dates";
 import { extractMinYears, isWebUrl, modeFromText, stripHtml } from "@/lib/jobs/normalize";
+import { cached, gather } from "@/lib/jobs/run";
+import { allowJooble } from "@/lib/limits";
 import type { Job, Source } from "@/lib/types";
 
 type Listing = {
@@ -13,34 +16,27 @@ type Listing = {
 
 type Page = { jobs: Listing[] };
 
-const TTL_MS = 3_600_000;
-const MAX_ENTRIES = 200;
-const cache = new Map<string, { expires: number; page: Page }>();
-
-async function post(host: string, key: string, body: string, signal: AbortSignal): Promise<Page> {
-  const id = `${key} ${body}`;
-  const hit = cache.get(id);
-  if (hit && hit.expires > Date.now()) return hit.page;
-  const response = await fetch(`https://${host}/api/${key}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-    signal,
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(`${response.status} ${host}`);
-  const page = (await response.json()) as Page;
-  cache.delete(id);
-  if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!);
-  cache.set(id, { expires: Date.now() + TTL_MS, page });
-  return page;
+function post(country: string, host: string, key: string, body: string, signal: AbortSignal): Promise<Page> {
+  const url = `https://${host}/api/${key}`;
+  const load = async (timeout: AbortSignal) => {
+    if (!(await allowJooble(country))) throw new Error(`daily limit ${host}`);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      signal: timeout,
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`${response.status} ${host}`);
+    return response.json();
+  };
+  return cached(`${url} ${body}`, signal, load) as Promise<Page>;
 }
 
 function toJob(listing: Listing, countries: string[]): Job {
   const title = stripHtml(listing.title);
   const location = listing.location ?? "";
   const description = stripHtml(listing.snippet ?? "");
-  const published = new Date(listing.updated ?? "");
   return {
     id: `jooble:${listing.id}`,
     source: "Jooble",
@@ -51,7 +47,7 @@ function toJob(listing: Listing, countries: string[]): Job {
     countries,
     mode: modeFromText(`${title} ${location}`),
     minYears: extractMinYears(description),
-    publishedAt: Number.isNaN(published.getTime()) ? null : published.toISOString(),
+    publishedAt: isoDate(listing.updated),
     description,
   };
 }
@@ -65,8 +61,8 @@ export const jooble: Source = {
     if (!key) return [];
     const general = country === "US";
     const host = general ? "jooble.org" : `${country.toLowerCase()}.jooble.org`;
-    const pages = await Promise.all(
-      terms.map((term) => post(host, key, JSON.stringify({ keywords: term, location: region.trim() }), signal)),
+    const pages = await gather(terms, signal, (term, bounded) =>
+      post(country, host, key, JSON.stringify({ keywords: term, location: region.trim() }), bounded),
     );
     return pages.flatMap((page) => page.jobs.map((listing) => toJob(listing, general ? [] : [country]))).filter((job) => isWebUrl(job.url));
   },

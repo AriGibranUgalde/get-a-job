@@ -1,5 +1,6 @@
+import { isoDate } from "@/lib/jobs/dates";
 import { countryCode, extractMinYears, isWebUrl, stripHtml } from "@/lib/jobs/normalize";
-import { cachedJson } from "@/lib/jobs/run";
+import { cachedJson, gather } from "@/lib/jobs/run";
 import type { Job, Source, WorkMode } from "@/lib/types";
 
 type Listing = {
@@ -39,7 +40,7 @@ function toJob({ id, attributes, links }: Listing): Job {
     countries: anywhere ? [] : countries.map(countryCode).filter((code) => code !== null),
     mode: MODES[attributes.remote_modality ?? ""] ?? null,
     minYears: extractMinYears(description),
-    publishedAt: attributes.published_at ? new Date(attributes.published_at * 1000).toISOString() : null,
+    publishedAt: isoDate((attributes.published_at ?? 0) * 1000),
     description,
   };
 }
@@ -47,12 +48,10 @@ function toJob({ id, attributes, links }: Listing): Job {
 export const getonbrd: Source = {
   name: "Get on Board",
   async search(criteria, signal) {
-    const pages = await Promise.all(
-      criteria.terms.map((term) => {
-        const query = new URLSearchParams({ query: term, per_page: "50", expand: '["company"]' });
-        return cachedJson(`https://www.getonbrd.com/api/v0/search/jobs?${query}`, signal) as Promise<{ data: Listing[] }>;
-      }),
-    );
+    const pages = await gather(criteria.terms, signal, (term, bounded) => {
+      const query = new URLSearchParams({ query: term, per_page: "50", expand: '["company"]' });
+      return cachedJson(`https://www.getonbrd.com/api/v0/search/jobs?${query}`, bounded) as Promise<{ data: Listing[] }>;
+    });
     return pages.flatMap((page) => page.data.map(toJob)).filter((job) => isWebUrl(job.url));
   },
 };

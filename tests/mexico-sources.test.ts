@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ats from "@/config/ats-extra.json";
 import { clearCache } from "@/lib/jobs/run";
 import { sources } from "@/lib/sources";
-import { clearFeeds, teamtailor } from "@/lib/sources/teamtailor";
+import { teamtailor } from "@/lib/sources/teamtailor";
 import { workable } from "@/lib/sources/workable";
 import type { Criteria } from "@/lib/types";
 
@@ -20,10 +20,7 @@ const answerFirst = (body: string) => {
 };
 const failAll = () => vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 429 })));
 
-beforeEach(() => {
-  clearCache();
-  clearFeeds();
-});
+beforeEach(() => clearCache());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("workable", () => {
@@ -118,7 +115,7 @@ describe("teamtailor", () => {
   it("fails when no board answers with a feed", async () => {
     failAll();
     await expect(teamtailor.search(criteria, signal())).rejects.toThrow();
-    clearFeeds();
+    clearCache();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html></html>")));
     await expect(teamtailor.search(criteria, signal())).rejects.toThrow();
   });
