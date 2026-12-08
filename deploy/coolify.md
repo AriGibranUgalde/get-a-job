@@ -1,45 +1,45 @@
-# Publicación automática en Coolify
+# Automatic deployment to Coolify
 
-Cuando las pruebas pasan en `main`, el trabajo `deploy-coolify` de GitHub Actions abre un túnel SSH hasta `127.0.0.1:8000` del servidor, pide la publicación a la API de Coolify, espera a que termine y comprueba el sitio. El puerto 8000 sigue cerrado a internet. La lógica está en `deploy/coolify-deploy.sh`.
+When the tests pass on `main`, the `deploy-coolify` job in GitHub Actions opens an SSH tunnel to `127.0.0.1:8000` on the server, asks the Coolify API to deploy, waits for it to finish and checks the site. Port 8000 stays closed to the internet. The logic is in `deploy/coolify-deploy.sh`.
 
-Coolify publica el commit más reciente de `main`, no uno concreto. Por eso, justo antes de pedir la publicación, el guion consulta `main` en GitHub:
+Coolify deploys the newest commit of `main`, not a specific one. So, right before asking for the deployment, the script reads `main` on GitHub:
 
-- Si ya no es el commit probado, avisa y termina en verde sin publicar. Lo publica la ejecución del commit nuevo si pasa las pruebas; si ese commit no lanzó CI, usa **Run workflow** sobre `main`.
-- Si la consulta falla, el trabajo falla y no publica.
+- If it is no longer the tested commit, it warns and ends successfully without deploying. The run for the new commit deploys it if its tests pass; if that commit did not start CI, use **Run workflow** on `main`.
+- If the check fails, the job fails and nothing is deployed.
 
-Queda una ventana: un `push` hecho entre esa consulta y el momento en que Coolify descarga el código (más larga si la publicación espera en cola) puede publicarse sin haber pasado las pruebas. Si sus pruebas fallan, el sitio sigue con él hasta la siguiente publicación.
+One window remains: a `push` made between that check and the moment Coolify downloads the code (longer if the deployment waits in a queue) can be deployed without having passed the tests. If its tests then fail, the site keeps it until the next deployment.
 
-El usuario del túnel es `coolify-tunnel`: sin shell y sin más reenvíos que ese puerto. No uses `ubuntu` para esto, porque tiene `sudo`.
+The tunnel user is `coolify-tunnel`: no shell and no forwarding other than that port. Do not use `ubuntu` for this, because it has `sudo`.
 
-Probado en el servidor real el 2026-12-08. Los comandos `gh` se ejecutan desde la carpeta del proyecto.
+Tested on the real server on 2026-12-08. Run the `gh` commands from the project folder. Some messages printed by the script are in Spanish.
 
-## 1. Crear la llave (en tu equipo)
+## 1. Create the key (on your computer)
 
 ```bash
 ssh-keygen -t ed25519 -N '' -C github-actions-coolify -f ~/.ssh/coolify_actions
 cat ~/.ssh/coolify_actions.pub
 ```
 
-La llave no lleva frase de paso porque la usa GitHub Actions. No la copies al repositorio.
+The key has no passphrase because GitHub Actions uses it. Do not copy it into the repository.
 
-## 2. Añadirla en el servidor
+## 2. Add it on the server
 
-Entra con `ssh ubuntu@140.84.166.3` y deja esa sesión abierta hasta terminar el paso 3.
+Log in with `ssh ubuntu@140.84.166.3` and keep that session open until you finish step 3.
 
 ```bash
 sudo useradd --system --create-home --shell /usr/sbin/nologin coolify-tunnel
 sudo install -d -m 700 -o coolify-tunnel -g coolify-tunnel /home/coolify-tunnel/.ssh
 ```
 
-Sustituye `LLAVE_PUBLICA` por la línea completa del paso 1:
+Replace `PUBLIC_KEY` with the whole line from step 1:
 
 ```bash
-echo 'restrict,port-forwarding,permitopen="127.0.0.1:8000",command="/usr/sbin/nologin" LLAVE_PUBLICA' | sudo tee /home/coolify-tunnel/.ssh/authorized_keys
+echo 'restrict,port-forwarding,permitopen="127.0.0.1:8000",command="/usr/sbin/nologin" PUBLIC_KEY' | sudo tee /home/coolify-tunnel/.ssh/authorized_keys
 sudo chown coolify-tunnel: /home/coolify-tunnel/.ssh/authorized_keys
 sudo chmod 600 /home/coolify-tunnel/.ssh/authorized_keys
 ```
 
-`port-forwarding` vuelve a permitir también el reenvío remoto (`-R`) y el de sockets, y `permitopen` no los limita. Por eso hace falta además esta regla de `sshd`:
+`port-forwarding` also re-enables remote forwarding (`-R`) and socket forwarding, and `permitopen` does not limit them. That is why this `sshd` rule is needed too:
 
 ```bash
 sudo tee /etc/ssh/sshd_config.d/60-coolify-tunnel.conf <<'CONF'
@@ -60,9 +60,9 @@ sudo sshd -t && sudo systemctl reload ssh
 sudo sshd -T -C user=coolify-tunnel,host=localhost,addr=127.0.0.1 | grep -Ei '^(allowtcpforwarding|permitopen|permitlisten|allowstreamlocalforwarding|forcecommand) '
 ```
 
-El último comando debe mostrar los valores del bloque. Si no, comprueba que `/etc/ssh/sshd_config` incluya `sshd_config.d`. Si tu configuración usa `AllowUsers` o `AllowGroups`, añade `coolify-tunnel`.
+The last command must show the values of the block. If it does not, check that `/etc/ssh/sshd_config` includes `sshd_config.d`. If your configuration uses `AllowUsers` or `AllowGroups`, add `coolify-tunnel`.
 
-## 3. Comprobar las restricciones (en tu equipo)
+## 3. Check the restrictions (on your computer)
 
 ```bash
 ssh -i ~/.ssh/coolify_actions -o IdentitiesOnly=yes coolify-tunnel@140.84.166.3 id
@@ -70,36 +70,36 @@ ssh -i ~/.ssh/coolify_actions -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes 
 ssh -i ~/.ssh/coolify_actions -o IdentitiesOnly=yes -N -L 18000:127.0.0.1:8000 -L 18022:127.0.0.1:22 coolify-tunnel@140.84.166.3
 ```
 
-- El primero no debe ejecutar `id`.
-- El segundo debe fallar.
-- El tercero se queda abierto. En otra terminal, `curl -i http://127.0.0.1:18000/api/health` debe responder y `nc 127.0.0.1 18022` no debe mostrar el saludo de SSH. Ciérralo con Ctrl+C.
+- The first one must not run `id`.
+- The second one must fail.
+- The third one stays open. In another terminal, `curl -i http://127.0.0.1:18000/api/health` must answer and `nc 127.0.0.1 18022` must not show the SSH greeting. Close it with Ctrl+C.
 
-## 4. Token de la API de Coolify
+## 4. Coolify API token
 
-Abre el panel por tu propio túnel y visita http://localhost:8000:
+Open the dashboard through your own tunnel and visit http://localhost:8000:
 
 ```bash
 ssh -L 8000:127.0.0.1:8000 ubuntu@140.84.166.3
 ```
 
-1. **Settings > Advanced**: activa **API access**. Deja vacía la lista de IPs permitidas; los runners de GitHub llegan por el túnel, no desde su IP pública, y el puerto 8000 sigue cerrado.
-2. **Keys & Tokens > API Tokens > New token**. Si tienes varios equipos, cambia antes al equipo dueño de la aplicación.
-3. Descripción: `github-actions get-a-job`. Caducidad: 90 días.
-4. Permisos: solo `deploy` (pedir la publicación) y `read` (consultar su estado). Nada de `read:sensitive`, `write` ni `root`.
-5. En **Access > Resources** elige **Selected projects, environments, or resources** y marca solo `get-a-job`.
-6. Copia el token: no se vuelve a mostrar.
+1. **Settings > Advanced**: turn on **API access**. Leave the list of allowed IPs empty; GitHub runners arrive through the tunnel, not from their public IP, and port 8000 stays closed.
+2. **Keys & Tokens > API Tokens > New token**. If you have several teams, switch first to the team that owns the application.
+3. Description: `github-actions get-a-job`. Expiry: 90 days.
+4. Permissions: only `deploy` (request the deployment) and `read` (check its status). No `read:sensitive`, `write` or `root`.
+5. In **Access > Resources** choose **Selected projects, environments, or resources** and select only `get-a-job`.
+6. Copy the token: it is not shown again.
 
-En la aplicación, desactiva **Auto Deploy** (pestaña **Advanced**) si lo tienes conectado con un webhook de GitHub; así nada se publica sin pasar las pruebas.
+In the application, turn off **Auto Deploy** (**Advanced** tab) if it is connected to a GitHub webhook, so nothing is deployed without passing the tests.
 
-## 5. UUID de la aplicación
+## 5. Application UUID
 
-Abre `get-a-job` en el panel. El UUID es el último tramo de la dirección:
+Open `get-a-job` in the dashboard. The UUID is the last part of the address:
 
 `http://localhost:8000/project/.../environment/.../application/UUID`
 
-## 6. Secretos y variables en GitHub
+## 6. Secrets and variables in GitHub
 
-La llave del servidor se lee desde tu sesión con `ubuntu`, no con `ssh-keyscan`, para fijar la verdadera:
+Read the server's host key through your `ubuntu` session, not with `ssh-keyscan`, so that the real one is pinned:
 
 ```bash
 gh variable set COOLIFY_HOST --body 140.84.166.3
@@ -110,24 +110,24 @@ gh secret set COOLIFY_SSH_KEY < ~/.ssh/coolify_actions
 gh secret set COOLIFY_TOKEN
 ```
 
-El último comando pide el token sin dejarlo en el historial. Si tu `ssh ubuntu@...` no estaba ya verificado, compara la huella antes de aceptarla.
+The last command asks for the token without leaving it in your shell history. If your `ssh ubuntu@...` connection was not already verified, compare the fingerprint before accepting it.
 
-Después, borra la copia local con `rm ~/.ssh/coolify_actions` (tras las pruebas del paso 3) y lanza **Actions > CI > Run workflow** sobre `main`. Si falta algún dato, el trabajo avisa con su nombre y termina en verde sin publicar.
+Then delete the local copy with `rm ~/.ssh/coolify_actions` (after the checks in step 3) and start **Actions > CI > Run workflow** on `main`. If any value is missing, the job warns with its name and ends successfully without deploying.
 
-## Si falla
+## If it fails
 
-- Túnel: revisa la llave, `COOLIFY_KNOWN_HOSTS` y que el puerto 22 admita conexiones desde internet.
-- `401`: token caducado, revocado o mal copiado.
-- `403`: API desactivada, permisos insuficientes o una lista de IPs permitidas que no incluye la red de Docker por la que llega el túnel.
-- Publicación `failed`: mira su registro en el panel de Coolify.
+- Tunnel: check the key, `COOLIFY_KNOWN_HOSTS` and that port 22 accepts connections from the internet.
+- `401`: the token expired, was revoked or was copied wrong.
+- `403`: the API is off, the permissions are not enough, or a list of allowed IPs does not include the Docker network the tunnel arrives through.
+- Deployment `failed`: read its log in the Coolify dashboard.
 
-## Rotar
+## Rotate
 
-- Token: crea otro igual, ejecuta `gh secret set COOLIFY_TOKEN`, publica una vez y revoca el anterior.
-- Llave: repite el paso 1 con otro nombre de archivo, añade su línea a `authorized_keys` (con `sudo tee -a` y las mismas opciones), actualiza `COOLIFY_SSH_KEY`, publica una vez y borra la línea antigua.
+- Token: create another one like it, run `gh secret set COOLIFY_TOKEN`, deploy once and revoke the previous one.
+- Key: repeat step 1 with a different file name, add its line to `authorized_keys` (with `sudo tee -a` and the same options), update `COOLIFY_SSH_KEY`, deploy once and remove the old line.
 
-## Revocar
+## Revoke
 
-1. Coolify: **Keys & Tokens > API Tokens**, menú `...` del token, **Revoke**.
-2. Servidor: `sudo rm /home/coolify-tunnel/.ssh/authorized_keys` y `sudo pkill -u coolify-tunnel` para cortar sesiones abiertas.
-3. GitHub: `gh secret delete COOLIFY_TOKEN` y `gh secret delete COOLIFY_SSH_KEY`.
+1. Coolify: **Keys & Tokens > API Tokens**, the token's `...` menu, **Revoke**.
+2. Server: `sudo rm /home/coolify-tunnel/.ssh/authorized_keys` and `sudo pkill -u coolify-tunnel` to cut open sessions.
+3. GitHub: `gh secret delete COOLIFY_TOKEN` and `gh secret delete COOLIFY_SSH_KEY`.
