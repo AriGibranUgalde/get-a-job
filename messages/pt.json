@@ -1,6 +1,9 @@
 {
   "app.name": "GET A JOB",
   "app.description": "Vagas reais ordenadas de acordo com o seu currículo, com link para o anúncio original.",
+  "about.title": "Como funciona",
+  "about.what": "GET A JOB é um buscador de emprego gratuito e sem conta, para qualquer carreira ou ofício, pensado sobretudo para o México.",
+  "about.how": "Envie seu currículo em PDF ou preencha o perfil à mão. Reunimos vagas de fontes públicas, ordenamos de acordo com o seu perfil e cada uma leva ao anúncio original.",
   "steps.label": "Etapas",
   "cv.drop": "Arraste o arquivo aqui ou clique",
   "cv.choose": "Escolher PDF",

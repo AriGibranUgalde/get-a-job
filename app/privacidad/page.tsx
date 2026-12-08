@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Privacy } from "@/components/Privacy";
-import es from "@/messages/es.json";
+import { privacyMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: `${es["privacy.title"]} | ${es["app.name"]}` };
+export const metadata: Metadata = privacyMetadata;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ original?: string }> }) {
   return <Privacy original={(await searchParams).original !== undefined} />;

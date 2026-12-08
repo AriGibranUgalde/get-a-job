@@ -147,6 +147,13 @@ export default function Home() {
             )}
           </div>
         </div>
+        {step === "cv" && (
+          <section className="about" aria-labelledby="about-title">
+            <h2 id="about-title">{t("about.title")}</h2>
+            <p>{t("about.what")}</p>
+            <p>{t("about.how")}</p>
+          </section>
+        )}
         <footer className="site-foot">
           <PrivacyLink testId="privacy-link">{t("privacy.link")}</PrivacyLink>
           <MachineNotice link={<PrivacyLink original>{t("privacy.original")}</PrivacyLink>} />

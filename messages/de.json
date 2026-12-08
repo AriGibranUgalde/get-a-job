@@ -1,6 +1,9 @@
 {
   "app.name": "GET A JOB",
   "app.description": "Echte Stellenangebote, nach deinem Lebenslauf sortiert, mit Link zur Originalanzeige.",
+  "about.title": "So funktioniert es",
+  "about.what": "GET A JOB ist eine kostenlose Jobsuche ohne Konto, für jeden Beruf und vor allem für Mexiko gedacht.",
+  "about.how": "Lade deinen Lebenslauf als PDF hoch oder fülle dein Profil von Hand aus. Wir sammeln Stellen aus öffentlichen Quellen, sortieren sie nach deinem Profil, und jede verlinkt auf die Originalanzeige.",
   "steps.label": "Schritte",
   "cv.drop": "Datei hierher ziehen oder klicken",
   "cv.choose": "PDF auswählen",
