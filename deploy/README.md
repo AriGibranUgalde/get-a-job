@@ -202,14 +202,26 @@ En el navegador: sube un CV de prueba, busca y abre los enlaces de las diez prim
 
 ## Actualizar
 
+Cada cambio en `main` que pase las pruebas se publica solo (trabajo `deploy` de GitHub Actions). El botón **Run workflow** de la pestaña Actions vuelve a publicar la versión actual.
+
+En el servidor, GitHub entra como el usuario `deploy` con una llave que solo puede ejecutar `/usr/local/bin/get-a-job-deploy` (copia de `deploy/update.sh`). Ese guion publica únicamente el commit más reciente de `main`, reinicia el servicio, comprueba que responda y, si no, restaura la versión anterior.
+
+Preparación, una sola vez:
+
 ```bash
-cd /opt/get-a-job/src
-git pull --ff-only
-sh deploy/release.sh
-sudo systemctl restart get-a-job
+sudo useradd --create-home --shell /bin/sh deploy
+sudo chown -R deploy: /opt/get-a-job
+sudo install -m 755 -o root -g root /opt/get-a-job/src/deploy/update.sh /usr/local/bin/get-a-job-deploy
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+echo 'restrict,command="/usr/local/bin/get-a-job-deploy" LLAVE_PUBLICA_DE_PUBLICACION' | sudo tee /home/deploy/.ssh/authorized_keys
+sudo chown deploy: /home/deploy/.ssh/authorized_keys && sudo chmod 600 /home/deploy/.ssh/authorized_keys
+echo 'deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart get-a-job' | sudo tee /etc/sudoers.d/get-a-job-deploy
+sudo chmod 440 /etc/sudoers.d/get-a-job-deploy && sudo visudo -cf /etc/sudoers.d/get-a-job-deploy
 ```
 
-Sin Git, repite el `rsync` del paso 7 en lugar de `git pull`. Si cambiaron `get-a-job.service` o `Caddyfile`, repite el paso 10 o la configuración del paso 11. Si cambiaste secretos, basta con reiniciar el servicio.
+En GitHub: el secreto `DEPLOY_KEY` (llave privada de publicación) y las variables `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` y `SITE_URL`.
+
+Si cambia `deploy/update.sh`, `get-a-job.service` o `Caddyfile`, hay que volver a instalarlos a mano: la publicación automática no los toca.
 
 ## Volver a la versión anterior
 
