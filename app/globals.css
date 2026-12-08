@@ -58,7 +58,7 @@ main {
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-inline-size: 100rem;
+  max-inline-size: 72rem;
   min-block-size: 100vh;
   min-block-size: 100dvh;
   margin-inline: auto;
