@@ -41,7 +41,13 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
       <div className="disclosure">
         <p>{t("cv.intro")}</p>
         <p id="cv-notice">{t("cv.notice")}</p>
-        <PrivacyLink disabled={busy}>{t("cv.privacy")}</PrivacyLink>
+        <PrivacyLink className="button quiet small" disabled={busy}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 4.500 6v5.500c0 4.600 3.100 8.100 7.500 9.500 4.400-1.400 7.500-4.900 7.500-9.500V6z" />
+            <path d="m8.800 12 2.200 2.200 4.200-4.400" />
+          </svg>
+          {t("cv.privacy")}
+        </PrivacyLink>
       </div>
       <label className="check consent">
         <input
@@ -55,9 +61,9 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
         />
         <span>{t("cv.consent")}</span>
       </label>
-      <div className="actions">
+      <div className="actions paired">
         <button className="button" data-testid="analyze" disabled={busy}>{t("cv.submit")}</button>
-        <button className="text-button" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
+        <button className="button quiet" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
       </div>
     </form>
   );

@@ -6,9 +6,9 @@ import { Brand } from "@/components/Brand";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivacyText } from "@/components/Privacy";
 
-type Props = { original?: boolean; testId?: string; disabled?: boolean; children: ReactNode };
+type Props = { original?: boolean; testId?: string; disabled?: boolean; className?: string; children: ReactNode };
 
-export function PrivacyLink({ original = false, testId, disabled = false, children }: Props) {
+export function PrivacyLink({ original = false, testId, disabled = false, className, children }: Props) {
   const { t } = useI18n();
   const [shown, setShown] = useState<{ original: boolean } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,6 +30,7 @@ export function PrivacyLink({ original = false, testId, disabled = false, childr
   return (
     <>
       <a
+        className={className}
         href={original ? "/privacidad?original=1" : "/privacidad"}
         data-testid={testId}
         aria-disabled={disabled || undefined}

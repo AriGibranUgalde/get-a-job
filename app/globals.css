@@ -682,27 +682,52 @@ textarea {
   box-shadow: 0 0 0 0.125rem var(--line);
 }
 
-.text-button {
+a.button {
+  text-decoration: none;
+}
+
+.button.quiet:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--tint);
+}
+
+.button.small {
+  gap: var(--space-1);
   min-block-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pen);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+  padding-block: 0.5rem;
+  padding-inline: var(--space-3);
+  border-radius: 2rem;
+  font-size: var(--text-sm);
+}
+
+.button svg {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .button:disabled,
-.button[aria-disabled="true"],
-.text-button:disabled {
+.button[aria-disabled="true"] {
   opacity: 0.55;
   cursor: progress;
 }
 
 .actions .button {
   flex: 0 1 14rem;
+}
+
+.actions.paired {
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .actions.paired .button {
+    flex: 1 1 100%;
+  }
 }
 
 .busy {

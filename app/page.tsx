@@ -152,7 +152,7 @@ export default function Home() {
                   <button className="button quiet" type="button" data-testid="refresh" disabled={busy} onClick={() => search(found.request, true)}>
                     {t("results.refresh")}
                   </button>
-                  <button className="text-button" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
+                  <button className="button quiet" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
                 </div>
               )}
             </div>
