@@ -2,6 +2,13 @@
 
 Cuando las pruebas pasan en `main`, el trabajo `deploy-coolify` de GitHub Actions abre un túnel SSH hasta `127.0.0.1:8000` del servidor, pide la publicación a la API de Coolify, espera a que termine y comprueba el sitio. El puerto 8000 sigue cerrado a internet. La lógica está en `deploy/coolify-deploy.sh`.
 
+Coolify publica el commit más reciente de `main`, no uno concreto. Por eso, justo antes de pedir la publicación, el guion consulta `main` en GitHub:
+
+- Si ya no es el commit probado, avisa y termina en verde sin publicar. Lo publica la ejecución del commit nuevo si pasa las pruebas; si ese commit no lanzó CI, usa **Run workflow** sobre `main`.
+- Si la consulta falla, el trabajo falla y no publica.
+
+Queda una ventana: un `push` hecho entre esa consulta y el momento en que Coolify descarga el código (más larga si la publicación espera en cola) puede publicarse sin haber pasado las pruebas. Si sus pruebas fallan, el sitio sigue con él hasta la siguiente publicación.
+
 El usuario del túnel es `coolify-tunnel`: sin shell y sin más reenvíos que ese puerto. No uses `ubuntu` para esto, porque tiene `sudo`.
 
 Probado en el servidor real el 2026-12-08. Los comandos `gh` se ejecutan desde la carpeta del proyecto.
@@ -124,7 +131,3 @@ Después, borra la copia local con `rm ~/.ssh/coolify_actions` (tras las pruebas
 1. Coolify: **Keys & Tokens > API Tokens**, menú `...` del token, **Revoke**.
 2. Servidor: `sudo rm /home/coolify-tunnel/.ssh/authorized_keys` y `sudo pkill -u coolify-tunnel` para cortar sesiones abiertas.
 3. GitHub: `gh secret delete COOLIFY_TOKEN` y `gh secret delete COOLIFY_SSH_KEY`.
-
-## Retirar el servidor antiguo
-
-En `.github/workflows/ci.yml`, borra el trabajo `deploy` completo (desde `  deploy:` hasta la línea anterior a `  deploy-coolify:`). Luego borra el secreto `DEPLOY_KEY` y las variables `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` y `SITE_URL`. `deploy/update.sh` y `tests/deploy-update.test.ts` quedan sin uso y se pueden borrar juntos.
