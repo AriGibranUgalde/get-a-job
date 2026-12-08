@@ -144,7 +144,7 @@ describe("POST /api/vacantes", () => {
     expect(Object.keys(await response.json())).toEqual(["jobs", "warnings", "links"]);
   });
   it("bounds the profile before it reaches the model", async () => {
-    const long = Array.from({ length: 90 }, () => "x".repeat(500));
+    const long = Array.from({ length: 30 }, () => "x".repeat(500));
     const oversized = { title: "Contador ".repeat(50), relatedTitles: long, yearsExperience: 900, skills: long, languages: long, country: "nope" };
     expect((await send({ ...body, profile: oversized }, "8.0.0.2")).status).toBe(200);
     const sent = JSON.parse(callsNamed("scores")[0].user).profile;

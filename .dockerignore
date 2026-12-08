@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.github
+.env*
+.claude
+.superpowers
+.obsidian
+docs
+deploy
+e2e
+tests
+CLAUDE.md
+AGENTS.md

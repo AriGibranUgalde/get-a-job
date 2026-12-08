@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { boundProfile } from "@/lib/ai/profile";
+import { readJson } from "@/lib/body";
 import { search } from "@/lib/jobs/search";
 import { allow, clientIp } from "@/lib/limits";
 
@@ -27,7 +28,9 @@ export async function POST(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") {
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
-  const input = body.safeParse(await request.json().catch(() => null));
+  const raw = await readJson(request);
+  if ("tooLarge" in raw) return raw.tooLarge;
+  const input = body.safeParse(raw.data);
   if (!input.success) return Response.json({ error: "invalid" }, { status: 400 });
   if (!(await allow("busqueda", clientIp(request)))) {
     return Response.json({ error: "limit" }, { status: 429 });
