@@ -70,3 +70,25 @@ jobs:
       - name: Comprobar el sitio
         if: env.SITE_URL != ''
         run: curl --fail --silent --show-error --output /dev/null --retry 10 --retry-delay 3 --retry-all-errors "$SITE_URL"
+
+  deploy-coolify:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: coolify
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publicar en Coolify
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_SSH_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
+          COOLIFY_HOST: ${{ vars.COOLIFY_HOST }}
+          COOLIFY_KNOWN_HOSTS: ${{ vars.COOLIFY_KNOWN_HOSTS }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_SITE_URL: ${{ vars.COOLIFY_SITE_URL }}
+        run: sh deploy/coolify-deploy.sh
