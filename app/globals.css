@@ -386,6 +386,12 @@ legend {
   border-block-end: 1px solid var(--rule);
 }
 
+.group:last-child {
+  margin: 0;
+  padding-block-end: var(--space-4);
+  border: 0;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -767,6 +773,14 @@ a.button {
   .actions.paired {
     grid-auto-flow: row;
     inline-size: 100%;
+  }
+
+  .step-foot > p {
+    text-align: center;
+  }
+
+  .step-foot > .button {
+    flex: 1 1 100%;
   }
 }
 
