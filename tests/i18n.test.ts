@@ -105,6 +105,23 @@ describe("getMessages", () => {
     expect(chatJson).toHaveBeenCalledTimes(blocks);
   });
 
+  it("forgets stored blocks after 90 days", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const getMessages = await load();
+      await getMessages("ja", "ip");
+      chatJson.mockClear();
+      vi.advanceTimersByTime(89 * 86_400_000);
+      await getMessages("ja", "ip");
+      expect(chatJson).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(2 * 86_400_000);
+      await getMessages("ja", "ip");
+      expect(chatJson).toHaveBeenCalledTimes(Math.ceil(Object.keys(catalogs.en).length / 30));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("translates once for simultaneous requests", async () => {
     const getMessages = await load();
     await Promise.all([getMessages("ja", "ip"), getMessages("ja", "ip")]);

@@ -2,6 +2,10 @@ import type { RankedJob } from "@/lib/types";
 
 export const SCORED_LIMIT = 12;
 export const PAGE_SIZE = 20;
+export const MAX_RESULTS = 60;
+
+export const resultsTitle = (count: number) =>
+  count === 0 ? "results.emptyTitle" : count >= MAX_RESULTS ? "results.titleCapped" : "results.title";
 
 export const groupJobs = (jobs: RankedJob[]) => ({
   rated: jobs.filter((job) => job.score !== null),

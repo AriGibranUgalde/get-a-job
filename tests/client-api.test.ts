@@ -21,6 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("analyzeCv", () => {
@@ -66,11 +67,36 @@ describe("searchJobs", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("does not store a degraded response", async () => {
-    fetchMock.mockImplementation(async () => reply(200, { ...found, warnings: [{ code: "ai_unavailable", detail: "" }] }));
+  const failed = { code: "source_failed", detail: "Jooble" };
+  const noAi = { code: "ai_unavailable", detail: "quota" };
+
+  it.each([[[noAi]], [[failed, noAi]]])("does not store a response without AI scores", async (warnings) => {
+    fetchMock.mockImplementation(async () => reply(200, { ...found, warnings }));
     await searchJobs(request);
     await searchJobs(request);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps a response with a failed source for ten minutes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const partial = { ...found, warnings: [failed] };
+    fetchMock.mockImplementation(async () => reply(200, partial));
+    await searchJobs(request);
+    vi.advanceTimersByTime(9 * 60_000);
+    expect(await searchJobs(request)).toEqual({ response: partial });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2 * 60_000);
+    await searchJobs(request);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps a complete response for the whole session", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    fetchMock.mockImplementation(async () => reply(200, found));
+    await searchJobs(request);
+    vi.advanceTimersByTime(86_400_000);
+    await searchJobs(request);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("works without storage and rejects bad answers", async () => {

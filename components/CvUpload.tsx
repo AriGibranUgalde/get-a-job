@@ -42,7 +42,7 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
       <div className="disclosure">
         <p>{t("cv.intro")}</p>
         <p id="cv-notice">{t("cv.notice")}</p>
-        <PrivacyLink>{t("cv.privacy")}</PrivacyLink>
+        <PrivacyLink disabled={busy}>{t("cv.privacy")}</PrivacyLink>
       </div>
       <label className="check consent">
         <input

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { scoreJobs } from "@/lib/ai/score";
-import { groupJobs, preview, SCORED_LIMIT } from "@/lib/client/results";
+import { groupJobs, MAX_RESULTS, preview, resultsTitle, SCORED_LIMIT } from "@/lib/client/results";
 import type { RankedJob } from "@/lib/types";
 
 const chatJson = vi.hoisted(() => vi.fn(async (_options: { user: string }) => ({ scores: [] })));
@@ -19,6 +19,14 @@ describe("groupJobs", () => {
     const jobs = Array.from({ length: SCORED_LIMIT + 5 }, (_, index) => job(String(index), null));
     await scoreJobs({ title: "Dev", relatedTitles: [], yearsExperience: 1, skills: [], languages: [], country: "" }, jobs, "es");
     expect(JSON.parse(chatJson.mock.calls[0][0].user).jobs).toHaveLength(SCORED_LIMIT);
+  });
+});
+
+describe("resultsTitle", () => {
+  it("says the list is only the best matches once it reaches the cap", () => {
+    expect(resultsTitle(0)).toBe("results.emptyTitle");
+    expect(resultsTitle(MAX_RESULTS - 1)).toBe("results.title");
+    expect(resultsTitle(MAX_RESULTS)).toBe("results.titleCapped");
   });
 });
 

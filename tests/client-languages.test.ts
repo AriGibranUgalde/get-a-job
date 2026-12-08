@@ -9,6 +9,13 @@ describe("language chips", () => {
     expect(addLanguage(["Deutsch"], "alemán", "es")).toEqual(["Deutsch"]);
   });
 
+  it("ignores the level when comparing", () => {
+    const written = ["Inglés avanzado", "Inglés", "English - B2", "Inglés: nivel intermedio", "Fluent English", "upper-intermediate english", "ingles C1/C2", "Inglés básico", "Native English"];
+    expect(uniqueLanguages(written)).toEqual(["Inglés avanzado"]);
+    expect(uniqueLanguages(["Español nativo", "Spanish, fluent", "Zapoteco fluido", "zapoteco B1+"])).toEqual(["Español nativo", "Zapoteco fluido"]);
+    expect(uniqueLanguages(["B2", "C1", "Francés", "Alemán"])).toEqual(["B2", "C1", "Francés", "Alemán"]);
+  });
+
   it("keeps unlisted languages, trimmed and bounded", () => {
     expect(addLanguage([], "  Lengua de Señas Mexicana ", "es")).toEqual(["Lengua de Señas Mexicana"]);
     expect(addLanguage([], "x".repeat(90), "es")[0]).toHaveLength(80);

@@ -1086,3 +1086,8 @@ dl .wide {
 .view-results h1 {
   font-size: clamp(1.5rem, 3vw, 2rem);
 }
+
+a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}

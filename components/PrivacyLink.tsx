@@ -6,9 +6,9 @@ import { Brand } from "@/components/Brand";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivacyText } from "@/components/Privacy";
 
-type Props = { original?: boolean; testId?: string; children: ReactNode };
+type Props = { original?: boolean; testId?: string; disabled?: boolean; children: ReactNode };
 
-export function PrivacyLink({ original = false, testId, children }: Props) {
+export function PrivacyLink({ original = false, testId, disabled = false, children }: Props) {
   const { t } = useI18n();
   const [shown, setShown] = useState<{ original: boolean } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -24,12 +24,17 @@ export function PrivacyLink({ original = false, testId, children }: Props) {
   const open = (event: MouseEvent, next: boolean) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    setShown({ original: next });
+    if (!disabled) setShown({ original: next });
   };
 
   return (
     <>
-      <a href={original ? "/privacidad?original=1" : "/privacidad"} data-testid={testId} onClick={(event) => open(event, original)}>
+      <a
+        href={original ? "/privacidad?original=1" : "/privacidad"}
+        data-testid={testId}
+        aria-disabled={disabled || undefined}
+        onClick={(event) => open(event, original)}
+      >
         {children}
       </a>
       {shown &&

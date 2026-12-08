@@ -12,6 +12,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
 import { browserCountry, draftFromProfile, emptyDraft, searchRequest, type SearchRequest } from "@/lib/client/profile";
+import { resultsTitle } from "@/lib/client/results";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
 
@@ -69,14 +70,9 @@ export default function Home() {
   };
 
   const reachable: Record<Step, boolean> = { cv: true, profile: true, results: found !== null };
+  const count = found?.response.jobs.length ?? 0;
   const title =
-    step === "cv"
-      ? t("cv.title")
-      : step === "profile"
-        ? t("profile.title")
-        : found?.response.jobs.length
-          ? t("results.title", { n: found.response.jobs.length })
-          : t("results.emptyTitle");
+    step === "cv" ? t("cv.title") : step === "profile" ? t("profile.title") : t(resultsTitle(count), { n: count });
 
   return (
     <HomeContext value={home}>

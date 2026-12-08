@@ -5,6 +5,7 @@ import { catalogs, isBundled, isLanguage, validTranslation, type Messages, type 
 import { allow, getStore } from "@/lib/limits";
 
 const BLOCK = 30;
+const KEEP_SECONDS = 90 * 86_400;
 const VERSION = createHash("sha256").update(JSON.stringify(catalogs.en)).digest("hex").slice(0, 16);
 const ENGLISH: Translation = { messages: catalogs.en, code: "en", machine: false };
 const pending = new Map<string, Promise<Translation>>();
@@ -46,7 +47,7 @@ async function translate(code: string, ip: string, mayTranslate: boolean): Promi
           maxTokens: 5000,
         });
         if (!validTranslation(base, block)) return ENGLISH;
-        await store.set(key, JSON.stringify(block));
+        await store.set(key, JSON.stringify(block), KEEP_SECONDS);
       }
       Object.assign(messages, block);
     }

@@ -1,14 +1,13 @@
 import { AiUnavailable } from "@/lib/ai/groq";
 import { scoreJobs } from "@/lib/ai/score";
 import { searchTerms } from "@/lib/ai/terms";
+import { MAX_RESULTS } from "@/lib/client/results";
 import { externalLinks } from "@/lib/jobs/links";
 import { dedupe, filterJobs, rankLocally } from "@/lib/jobs/match";
 import { runSources } from "@/lib/jobs/run";
 import { allowAi } from "@/lib/limits";
 import { sources } from "@/lib/sources";
 import type { Criteria, SearchResponse, Warning } from "@/lib/types";
-
-const MAX_RESULTS = 60;
 
 export async function search(input: Omit<Criteria, "terms">): Promise<SearchResponse> {
   const criteria = { ...input, terms: await searchTerms(input.profile.title, input.country) };

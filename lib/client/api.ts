@@ -37,9 +37,12 @@ export async function analyzeCv(file: File, extract = extractPdfText): Promise<{
   return result.data?.profile ? { profile: result.data.profile } : { error: "failed" };
 }
 
+const PARTIAL_LIFE = 10 * 60_000;
+
 function stored(key: string): SearchResponse | null {
   try {
-    return JSON.parse(sessionStorage.getItem(key) ?? "null");
+    const { expires, ...response } = JSON.parse(sessionStorage.getItem(key) ?? "null") ?? {};
+    return response.jobs && !(expires <= Date.now()) ? (response as SearchResponse) : null;
   } catch {
     return null;
   }
@@ -53,9 +56,10 @@ export async function searchJobs(request: SearchRequest): Promise<{ response: Se
   if (result.error) return { error: result.error === "ai_unavailable" ? "failed" : result.error };
   const response = result.data as SearchResponse;
   if (!Array.isArray(response?.jobs) || !Array.isArray(response.warnings) || !Array.isArray(response.links)) return { error: "failed" };
-  if (!response.warnings.length) {
+  if (response.warnings.every((warning) => warning.code === "source_failed")) {
+    const expires = response.warnings.length ? Date.now() + PARTIAL_LIFE : undefined;
     try {
-      sessionStorage.setItem(key, JSON.stringify(response));
+      sessionStorage.setItem(key, JSON.stringify({ ...response, expires }));
     } catch {
       return { response };
     }

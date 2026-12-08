@@ -7,6 +7,9 @@ const COMMON = "es en fr de pt it zh ja ko ru ar hi bn ur id vi th tr nl sv no d
 const READ_IN = ["es", "en", "pt", "fr", "de", "it"];
 const ALIASES: Record<string, string> = { castellano: "es", mandarin: "zh" };
 const cache = new Map<string, Map<string, string>>();
+const LEVELS =
+  /(?<![\p{L}\p{N}])(?:[abc][12]\+?|nivel|level|basico|basica|basic|intermedio|intermedia|intermediate|upper|avanzado|avanzada|advanced|nativo|nativa|native|fluido|fluida|fluent)(?![\p{L}\p{N}])/gu;
+const EDGES = /^[\s\p{P}+]+|[\s\p{P}+]+$/gu;
 
 const nameOf = (code: string, locale: string) => new Intl.DisplayNames([locale], { type: "language", fallback: "none" }).of(code);
 
@@ -23,7 +26,7 @@ function codes(locale: string) {
 }
 
 function key(name: string, locale: string) {
-  const bare = fold(name.replace(/\([^)]*\)/g, "")) || fold(name);
+  const bare = fold(name.replace(/\([^)]*\)/g, "")).replace(LEVELS, "").replace(EDGES, "") || fold(name);
   return codes(locale).get(bare) ?? bare;
 }
 
