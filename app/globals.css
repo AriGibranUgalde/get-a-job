@@ -22,7 +22,7 @@
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: clamp(1.5rem, 1.15rem + 1.75vw, 2.25rem);
-  --text-hero: clamp(2.5rem, 1rem + 6vw, 4.5rem);
+  --text-hero: clamp(3rem, min(13vw, 24vh), 12rem);
   --weight-regular: 400;
   --weight-bold: 700;
   --leading-tight: 1.25;
@@ -55,9 +55,14 @@ html:has(dialog[open]) {
 }
 
 main {
-  max-inline-size: 72rem;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100rem;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
   margin-inline: auto;
-  padding-block: max(var(--space-3), env(safe-area-inset-top)) calc(4rem + env(safe-area-inset-bottom));
+  padding-block: max(var(--space-3), env(safe-area-inset-top)) calc(var(--space-3) + env(safe-area-inset-bottom));
   padding-left: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left));
   padding-right: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-right));
 }
@@ -990,20 +995,41 @@ dl .wide {
   min-block-size: 2.75rem;
 }
 
+.view-home {
+  flex: 1;
+  align-content: space-evenly;
+}
+
 .view-home h1 {
+  flex-basis: 100%;
   font-size: var(--text-hero);
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .view-home h1 span {
   display: inline-block;
-  padding-inline: 0.18em;
+  padding: 0.04em 0.14em 0.08em;
   background: var(--marker);
   color: var(--on-marker);
 }
 
 .view-home .intro {
-  gap: var(--space-4);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.view-home .lead {
+  flex: 0 1 44ch;
+  max-inline-size: 44ch;
+  font-size: var(--text-lg);
+}
+
+.view-home .button {
+  min-block-size: 3.5rem;
+  padding-inline: var(--space-5);
+  font-size: var(--text-lg);
 }
 
 main:has(.view-home) .top .brand {
@@ -1011,6 +1037,9 @@ main:has(.view-home) .top .brand {
 }
 
 .how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  column-gap: var(--space-5);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
@@ -1042,28 +1071,47 @@ main:has(.view-home) .top .brand {
 
 .site-foot {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  margin-block-start: var(--space-5);
-  padding-block-start: var(--space-3);
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
   border-block-start: 1px solid var(--rule);
   font-size: var(--text-sm);
 }
 
-.signature {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-inline-size: 100%;
-  color: var(--soft);
-}
-
+.site-foot > a,
 .signature a {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
+}
+
+.site-foot .hint {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  max-inline-size: 100%;
+  color: var(--soft);
+}
+
+main > :nth-last-child(2) {
+  margin-block-end: var(--space-5);
+}
+
+@media (max-width: 48rem) {
+  .site-foot,
+  .signature {
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 .policy-head {
@@ -1140,7 +1188,6 @@ main:has(.view-home) .top .brand {
 }
 
 @media (min-width: 62rem) {
-  .view-home,
   .view-cv,
   .view-profile {
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--column));
@@ -1205,4 +1252,36 @@ main:has(.view-home) .top .brand {
 a[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
+}
+
+@media (min-width: 62rem) {
+  main:has(.view-home) {
+    position: relative;
+    max-inline-size: none;
+    padding-inline-start: calc(45% + clamp(2rem, 4vw, 4rem));
+  }
+
+  .view-home h1 {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 45%;
+    background: var(--marker);
+    color: var(--on-marker);
+    font-size: min(13vw, 24vh);
+    line-height: 0.95;
+  }
+
+  .view-home h1 span {
+    inline-size: min-content;
+    padding: 0;
+    overflow-wrap: normal;
+  }
+
+  .view-home .how {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
