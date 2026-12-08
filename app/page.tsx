@@ -6,10 +6,12 @@ import { HomeContext } from "@/components/Brand";
 import { CvUpload } from "@/components/CvUpload";
 import { Filters } from "@/components/Filters";
 import { useI18n } from "@/components/I18nProvider";
+import { Loading } from "@/components/Loading";
 import { MachineNotice } from "@/components/MachineNotice";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Results } from "@/components/Results";
+import { Signature } from "@/components/Signature";
 import { analyzeCv, searchJobs, type ProfileError, type SearchError } from "@/lib/client/api";
 import { browserCountry, draftFromProfile, emptyDraft, searchRequest, type SearchRequest } from "@/lib/client/profile";
 import { resultsTitle } from "@/lib/client/results";
@@ -25,13 +27,21 @@ export default function Home() {
   const [draft, setDraft] = useState(emptyDraft);
   const [found, setFound] = useState<{ response: SearchResponse; request: SearchRequest; id: number } | null>(null);
   const [problem, setProblem] = useState<MessageKey | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<MessageKey | null>(null);
+  const busy = pending !== null;
+  const opener = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
   useEffect(() => {
     setDraft((current) => ({ ...current, country: browserCountry(navigator.languages) }));
   }, []);
+
+  useEffect(() => {
+    if (busy) return;
+    opener.current?.focus({ preventScroll: true });
+    opener.current = null;
+  }, [busy]);
 
   useEffect(() => {
     if (moved.current) heading.current?.focus();
@@ -49,25 +59,32 @@ export default function Home() {
     window.scrollTo(0, 0);
   };
 
+  const during = async <T,>(message: MessageKey, work: Promise<T>) => {
+    opener.current = document.activeElement as HTMLElement | null;
+    setPending(message);
+    try {
+      return await work;
+    } finally {
+      setPending(null);
+    }
+  };
+
   const analyze = async (file: File) => {
-    setBusy(true);
-    const result = await analyzeCv(file);
-    setBusy(false);
+    const result = await during("cv.reading", analyzeCv(file));
     if ("error" in result) return go("profile", `error.${result.error satisfies ProfileError}`);
     setDraft((current) => draftFromProfile(current, result.profile));
     go("profile");
   };
 
-  const search = async () => {
-    setBusy(true);
+  const search = async (request: SearchRequest, fresh = false) => {
     setProblem(null);
-    const request = searchRequest(draft, locale);
-    const result = await searchJobs(request);
-    setBusy(false);
+    const result = await during("profile.searching", searchJobs(request, fresh));
     if ("error" in result) return setProblem(`searchError.${result.error satisfies SearchError}`);
     setFound((previous) => ({ response: result.response, request, id: (previous?.id ?? 0) + 1 }));
     go("results");
   };
+
+  const searchDraft = () => search(searchRequest(draft, locale));
 
   const reachable: Record<Step, boolean> = { cv: true, profile: true, results: found !== null };
   const count = found?.response.jobs.length ?? 0;
@@ -101,14 +118,19 @@ export default function Home() {
             <h1 ref={heading} tabIndex={-1}>{title}</h1>
             {step === "cv" && <p className="lead">{t("app.description")}</p>}
             {step === "profile" && <p className="lead">{t("profile.intro")}</p>}
-            {step === "results" && (
-              <button className="text-button" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
+            {step === "results" && found && (
+              <div className="actions">
+                <button className="button quiet" type="button" data-testid="refresh" disabled={busy} onClick={() => search(found.request, true)}>
+                  {t("results.refresh")}
+                </button>
+                <button className="text-button" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
+              </div>
             )}
           </div>
           <div className="content stack">
             {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
             {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
-            {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={search} />}
+            {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={searchDraft} />}
             {step === "results" && found && (
               <div className="search-layout">
                 <Filters
@@ -116,9 +138,9 @@ export default function Home() {
                   applied={found.request}
                   busy={busy}
                   problem={problem}
-                  announcement={!busy && found.id > 1 ? title : ""}
+                  announcement={!busy && !problem && found.id > 1 ? title : ""}
                   onChange={setDraft}
-                  onApply={search}
+                  onApply={searchDraft}
                 />
                 <Results key={found.id} response={found.response} busy={busy} />
               </div>
@@ -128,8 +150,10 @@ export default function Home() {
         <footer className="site-foot">
           <PrivacyLink testId="privacy-link">{t("privacy.link")}</PrivacyLink>
           <MachineNotice link={<PrivacyLink original>{t("privacy.original")}</PrivacyLink>} />
+          <Signature />
         </footer>
       </main>
+      <Loading label={pending ? t(pending) : ""} />
     </HomeContext>
   );
 }

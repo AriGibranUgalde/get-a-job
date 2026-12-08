@@ -48,21 +48,23 @@ function stored(key: string): SearchResponse | null {
   }
 }
 
-export async function searchJobs(request: SearchRequest): Promise<{ response: SearchResponse } | { error: SearchError }> {
+export async function searchJobs(request: SearchRequest, fresh = false): Promise<{ response: SearchResponse } | { error: SearchError }> {
   const key = `search:${JSON.stringify(request)}`;
-  const hit = stored(key);
+  const hit = fresh ? null : stored(key);
   if (hit) return { response: hit };
   const result = await post("/api/vacantes", request);
   if (result.error) return { error: result.error === "ai_unavailable" ? "failed" : result.error };
   const response = result.data as SearchResponse;
   if (!Array.isArray(response?.jobs) || !Array.isArray(response.warnings) || !Array.isArray(response.links)) return { error: "failed" };
-  if (response.warnings.every((warning) => warning.code === "source_failed")) {
-    const expires = response.warnings.length ? Date.now() + PARTIAL_LIFE : undefined;
-    try {
+  try {
+    if (response.warnings.every((warning) => warning.code === "source_failed")) {
+      const expires = response.warnings.length ? Date.now() + PARTIAL_LIFE : undefined;
       sessionStorage.setItem(key, JSON.stringify({ ...response, expires }));
-    } catch {
-      return { response };
+    } else {
+      sessionStorage.removeItem(key);
     }
+  } catch {
+    return { response };
   }
   return { response };
 }

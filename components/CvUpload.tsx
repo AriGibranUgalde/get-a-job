@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
-import { Loading } from "@/components/Loading";
 import { PrivacyLink } from "@/components/PrivacyLink";
 
 type Props = { busy: boolean; onAnalyze: (file: File) => void; onManual: () => void };
@@ -60,7 +59,6 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
         <button className="button" data-testid="analyze" disabled={busy}>{t("cv.submit")}</button>
         <button className="text-button" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
       </div>
-      <Loading label={busy ? t("cv.reading") : ""} />
     </form>
   );
 }

@@ -16,6 +16,7 @@ beforeEach(() => {
   vi.stubGlobal("sessionStorage", {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
   });
 });
 
@@ -97,6 +98,32 @@ describe("searchJobs", () => {
     vi.advanceTimersByTime(86_400_000);
     await searchJobs(request);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("fetches again on a fresh search and stores the new answer", async () => {
+    const newer = { ...found, links: [{ name: "LinkedIn", url: "https://linkedin.com" }] };
+    fetchMock.mockResolvedValueOnce(reply(200, found)).mockResolvedValueOnce(reply(200, newer));
+    await searchJobs(request);
+    expect(await searchJobs(request, true)).toEqual({ response: newer });
+    expect(await searchJobs(request)).toEqual({ response: newer });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the stored answer when a fresh search fails", async () => {
+    fetchMock.mockResolvedValueOnce(reply(200, found)).mockResolvedValueOnce(reply(500, {}));
+    await searchJobs(request);
+    expect(await searchJobs(request, true)).toEqual({ error: "failed" });
+    expect(await searchJobs(request)).toEqual({ response: found });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops the stored answer when the fresh one cannot be stored", async () => {
+    const unscored = { ...found, warnings: [noAi] };
+    fetchMock.mockResolvedValueOnce(reply(200, found)).mockImplementation(async () => reply(200, unscored));
+    await searchJobs(request);
+    await searchJobs(request, true);
+    expect(await searchJobs(request)).toEqual({ response: unscored });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("works without storage and rejects bad answers", async () => {

@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
-import { Loading } from "@/components/Loading";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft, SearchRequest } from "@/lib/client/profile";
 import type { MessageKey } from "@/lib/i18n";
@@ -54,7 +53,6 @@ export function Filters({ draft, applied, busy, problem, announcement, onChange,
       </form>
       <div className="filters-foot">
         {problem && <p className="notice" data-testid="notice" role="alert">{t(problem)}</p>}
-        <Loading label={busy ? t("profile.searching") : ""} />
         <button className="button" form="filters-form" data-testid="apply-filters" aria-disabled={busy}>{t("filters.apply")}</button>
       </div>
       <p className="sr-only" role="status">{announcement}</p>

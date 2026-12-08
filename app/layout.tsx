@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import type { ReactNode } from "react";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -9,6 +9,8 @@ const body = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], varia
 const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-display" });
 
 export const metadata: Metadata = { title: es["app.name"], description: es["app.description"] };
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { Bar } from "@/components/Bar";
 import { useI18n } from "@/components/I18nProvider";
 import { MachineNotice } from "@/components/MachineNotice";
+import { Signature } from "@/components/Signature";
+import { CONTACT } from "@/lib/client/contact";
 import { catalogs, format, type MessageKey } from "@/lib/i18n";
-
-const CONTACT = { name: "Ari Gibran Ugalde Resendiz", email: "gibran.ugalde@icloud.com" };
 
 const SECTIONS: [MessageKey, MessageKey[]][] = [
   ["privacy.cvTitle", ["privacy.pdf", "privacy.redaction"]],
@@ -80,6 +80,9 @@ export function Privacy({ original }: { original: boolean }) {
           </a>
         }
       />
+      <footer className="site-foot">
+        <Signature />
+      </footer>
     </main>
   );
 }

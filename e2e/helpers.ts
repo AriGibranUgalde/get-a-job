@@ -20,7 +20,11 @@ export const find = (driver: WebDriver, id: string) => driver.wait(until.element
 
 export const count = async (driver: WebDriver, id: string) => (await driver.findElements(testId(id))).length;
 
+export const idle = (driver: WebDriver) =>
+  driver.wait(async () => (await driver.findElements(By.css("dialog.busy[open]"))).length === 0, WAIT, "loading stayed");
+
 export const click = async (driver: WebDriver, id: string) => {
+  await idle(driver);
   const element = await find(driver, id);
   await driver.wait(until.elementIsEnabled(element), WAIT);
   await element.click();
@@ -61,6 +65,18 @@ export async function interceptFetch(driver: WebDriver, search: SearchResponse |
   );
 }
 
+export const holdFetch = (driver: WebDriver) =>
+  driver.executeScript(
+    `window.__held = [];
+     window.fetch = () => new Promise((resolve) => window.__held.push((status, body) =>
+       resolve(new Response(JSON.stringify(body), { status }))));`,
+  );
+
+export const releaseFetch = async (driver: WebDriver, status: number, body: unknown = {}) => {
+  await driver.wait(() => driver.executeScript<boolean>("return window.__held.length > 0"), WAIT, "no request");
+  await driver.executeScript("window.__held.shift()(arguments[0], arguments[1])", status, body);
+};
+
 export const apiCalls = (driver: WebDriver) => driver.executeScript<Call[]>("return window.__calls");
 
 export async function searchManually(driver: WebDriver, response: SearchResponse) {
@@ -72,6 +88,7 @@ export async function searchManually(driver: WebDriver, response: SearchResponse
   }
   await click(driver, "search");
   await find(driver, "external-links");
+  await idle(driver);
 }
 
 export const hrefs = (driver: WebDriver, scope = "body") =>

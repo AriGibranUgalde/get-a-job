@@ -12,9 +12,12 @@ import {
   click,
   count,
   find,
+  holdFetch,
   hrefs,
+  idle,
   interceptFetch,
   open,
+  releaseFetch,
   searchManually,
   startBrowser,
   tabTo,
@@ -118,6 +121,55 @@ describe("results", () => {
   });
 });
 
+describe("refresh and loading overlay", () => {
+  beforeEach(() => open(driver));
+
+  const state = () =>
+    driver.executeScript<{ open: boolean; locked: boolean; focused: string | null }>(
+      `return {
+         open: document.querySelector("dialog.busy").open,
+         locked: getComputedStyle(document.documentElement).overflow === "hidden",
+         focused: document.activeElement.getAttribute("data-testid"),
+       }`,
+    );
+
+  it("removes the overlay when the CV analysis fails", async () => {
+    await holdFetch(driver);
+    await choose(pdf);
+    await click(driver, "consent");
+    await click(driver, "analyze");
+    expect(await state()).toMatchObject({ open: true, locked: true });
+
+    await releaseFetch(driver, 503);
+    await find(driver, "profile-title");
+    await idle(driver);
+    expect(await state()).toMatchObject({ open: false, locked: false });
+    expect(await textOf(driver, "notice")).not.toBe("");
+  });
+
+  it("keeps the list when a refresh fails and replaces it when it works", async () => {
+    await searchManually(driver, found);
+    await holdFetch(driver);
+    await click(driver, "refresh");
+
+    expect(await state()).toMatchObject({ open: true, locked: true });
+    expect(await textOf(driver, "loading")).not.toBe("");
+    expect(await (await find(driver, "refresh")).isEnabled()).toBe(false);
+
+    await releaseFetch(driver, 500);
+    await idle(driver);
+    expect(await state()).toEqual({ open: false, locked: false, focused: "refresh" });
+    expect(await textOf(driver, "notice")).not.toBe("");
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
+
+    await click(driver, "refresh");
+    await releaseFetch(driver, 200, empty);
+    await idle(driver);
+    expect(await count(driver, "job-card")).toBe(0);
+    expect(await count(driver, "notice")).toBe(0);
+  });
+});
+
 describe("privacy and brand", () => {
   beforeEach(() => open(driver));
 
@@ -151,6 +203,13 @@ describe("privacy and brand", () => {
     await driver.findElement(By.css(".steps li:nth-child(3) button:enabled")).click();
 
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
+  });
+
+  it("signs the main page and the privacy page", async () => {
+    const mail = "mailto:gibran.ugalde@icloud.com";
+    expect(await hrefs(driver, "footer")).toContain(mail);
+    await driver.get(`${BASE_URL}/privacidad`);
+    expect(await hrefs(driver, "footer")).toContain(mail);
   });
 
   it("serves the privacy page with a way back", async () => {

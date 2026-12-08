@@ -3,7 +3,6 @@
 import type { FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { LanguageChips } from "@/components/LanguageChips";
-import { Loading } from "@/components/Loading";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft } from "@/lib/client/profile";
 import type { MessageKey } from "@/lib/i18n";
@@ -63,7 +62,6 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
           <p className="hint">{t("profile.notice")}</p>
           <button className="button" data-testid="search" disabled={busy}>{t("profile.submit")}</button>
         </div>
-        <Loading label={busy ? t("profile.searching") : ""} />
       </div>
     </form>
   );
