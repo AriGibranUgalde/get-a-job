@@ -27,6 +27,25 @@ describe("chatJson", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply("", 429)));
     await expect(chatJson(args)).rejects.toMatchObject({ reason: "quota" });
   });
+  it("waits and retries once when the per-minute limit asks for a short pause", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test");
+    const busy = new Response("", { status: 429, headers: { "retry-after": "0" } });
+    const fetch = vi.fn().mockResolvedValueOnce(busy).mockResolvedValueOnce(reply('{"ok":true}'));
+    vi.stubGlobal("fetch", fetch);
+    await expect(chatJson(args)).resolves.toEqual({ ok: true });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it("does not wait for a long pause, and never retries twice", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test");
+    const long = vi.fn().mockResolvedValue(new Response("", { status: 429, headers: { "retry-after": "3600" } }));
+    vi.stubGlobal("fetch", long);
+    await expect(chatJson(args)).rejects.toMatchObject({ reason: "quota" });
+    expect(long).toHaveBeenCalledTimes(1);
+    const again = vi.fn(async () => new Response("", { status: 429, headers: { "retry-after": "0" } }));
+    vi.stubGlobal("fetch", again);
+    await expect(chatJson(args)).rejects.toMatchObject({ reason: "quota" });
+    expect(again).toHaveBeenCalledTimes(2);
+  });
   it("fails when the content does not match the schema", async () => {
     vi.stubEnv("GROQ_API_KEY", "test");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply('{"ok":"yes"}')));
