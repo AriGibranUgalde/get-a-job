@@ -16,16 +16,27 @@ const system = (locale: string) =>
     "The candidate and the jobs can belong to any profession or trade. Judge each by the requirements of its own field.",
     "Weigh required degrees, professional licences and certifications as much as skills and experience.",
     "score: integer from 0 to 100.",
+    "Each description is an excerpt. Do not assume preferences or requirements that are not written, in the profile or in the job.",
     `reason: one sentence of at most 200 characters, written in the language with code ${locale}.`,
-    `missing: up to 4 requirements of the job that the profile lacks, written in the language with code ${locale}.`,
+    `missing: up to 4 requirements that the profile lacks, only requirements written in the job text, empty if none, in the language with code ${locale}.`,
   ].join("\n");
+
+const HEADINGS = [
+  /Requirements|REQUIREMENTS|Requisitos|REQUISITOS|Qualifications|QUALIFICATIONS|Required Skills|What [Ww]e(?:['’]re| [Aa]re) [Ll]ooking [Ff]or/,
+  /Responsibilities|RESPONSIBILITIES|Responsabilidades|RESPONSABILIDADES|What [Yy]ou(?:['’]ll| [Ww]ill) [Dd]o/,
+];
+
+export function excerpt(description: string): string {
+  const start = HEADINGS.map((heading) => description.search(heading)).find((index) => index >= 0) ?? 0;
+  return description.slice(start, start + 600);
+}
 
 export async function scoreJobs(profile: Profile, jobs: RankedJob[], locale: string): Promise<Score[]> {
   const sent = jobs.slice(0, MAX_SCORED).map(({ id, title, company, description }) => ({
     id,
     title: title.slice(0, 120),
     company: company.slice(0, 80),
-    description: description.slice(0, 600),
+    description: excerpt(description),
   }));
   const { scores } = await chatJson({
     name: "scores",

@@ -13,7 +13,8 @@ export const byScoreThenDirect = (a: RankedJob, b: RankedJob) =>
 export function dedupe(jobs: Job[]): Job[] {
   const seen = new Map<string, Job>();
   for (const job of jobs) {
-    const key = [job.title, job.company, job.location].map((part) => fold(part).replace(/[^\p{L}\p{N}]/gu, "")).join("|");
+    const place = job.mode === "remote" && job.company ? "remote" : job.location;
+    const key = [job.title, job.company, place].map((part) => fold(part).replace(/[^\p{L}\p{N}]/gu, "")).join("|");
     const kept = seen.get(key);
     if (!kept || (isDirect(job) && !isDirect(kept))) seen.set(key, job);
   }
@@ -110,7 +111,7 @@ export function rankLocally(jobs: Job[], { profile, terms, country }: Criteria):
       const skillHits = skills.filter((found) => found(raw, text)).length;
       const overYears = job.minYears !== null && job.minYears > profile.yearsExperience;
       const unknownCountry = Boolean(country) && placement(job, country) === "unknown";
-      const weight = titleHits * 3 + Math.min(skillHits, 6) - (overYears ? 4 : 0) - (unknownCountry ? 2 : 0);
+      const weight = Math.min(titleHits, 2) * 3 + Math.min(skillHits, 6) - (overYears ? 4 : 0) - (unknownCountry ? 2 : 0);
       return { job, weight, related: titleHits + skillHits > 0, overYears };
     })
     .filter((entry) => entry.related)

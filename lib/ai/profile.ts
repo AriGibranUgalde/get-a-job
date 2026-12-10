@@ -19,7 +19,7 @@ const system = () =>
     "title: the current or most recent job title, in the language of the CV. Without work experience, the job title their studies qualify them for, not the name of the degree.",
     "relatedTitles: up to 5 close job titles, include English ones.",
     "yearsExperience: whole years of professional experience, counting overlapping jobs once.",
-    "skills: up to 25 concrete skills, areas of practice, procedures, tools, licences or certifications. languages: spoken languages.",
+    "skills: up to 25 concrete skills, areas of practice, procedures, tools, licences or certifications. Begin with every degree and professional licence the CV states. languages: spoken languages.",
     `country: ISO 3166-1 alpha-2 code of residence, or empty if unknown. Today is ${new Date().toISOString().slice(0, 10)}.`,
   ].join("\n");
 
