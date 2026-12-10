@@ -14,7 +14,7 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
   const { jobs, failed, partial } = await runSources(sources, criteria);
   const warnings: Warning[] = failed.map((detail) => ({ code: "source_failed", detail }));
   if (partial.length) warnings.push({ code: "source_partial", detail: partial.join(", ") });
-  let ranked = rankLocally(filterJobs(dedupe(jobs), criteria), criteria);
+  let ranked = rankLocally(dedupe(filterJobs(jobs, criteria)), criteria);
   if (ranked.length && !(await allowAi("busqueda"))) {
     warnings.push({ code: "ai_unavailable", detail: "quota" });
   } else if (ranked.length) {

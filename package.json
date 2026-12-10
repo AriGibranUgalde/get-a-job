@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "vitest run --config e2e/vitest.config.ts"
+    "test:e2e": "vitest run --config e2e/vitest.config.ts",
+    "quality": "vitest run --config quality/vitest.config.ts --disable-console-intercept"
   },
   "dependencies": {
     "next": "^16.5.1",

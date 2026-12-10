@@ -1,0 +1,26 @@
+Mateo Ficticio Robles
+Ciudad de México, México
+mateo.ficticio@example.com | +52 55 5550 0101
+
+PERFIL
+Desarrollador backend con cinco años de experiencia en servicios web para pagos y logística.
+
+EXPERIENCIA
+Desarrollador Backend, Pagos Ejemplo S.A. de C.V. | 03/2023 - actualidad
+- Diseño y mantenimiento de API REST en Node.js y TypeScript para cobros con tarjeta.
+- Migración de consultas lentas en PostgreSQL y uso de Redis como caché.
+- Despliegue con Docker y GitHub Actions en AWS (ECS, RDS, SQS).
+
+Desarrollador Web, Logística Muestra | 01/2021 - 02/2023
+- Servicios internos en Python con Django para rastreo de envíos.
+- Pruebas automatizadas con pytest y Jest.
+- Pantallas de administración sencillas en React.
+
+EDUCACIÓN
+Ingeniería en Sistemas Computacionales, Instituto Ficticio de Tecnología, 2020
+
+HABILIDADES
+TypeScript, Node.js, NestJS, Python, Django, PostgreSQL, Redis, Docker, AWS, Git, CI/CD
+
+IDIOMAS
+Español nativo, inglés B2
