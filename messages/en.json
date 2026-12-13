@@ -1,12 +1,10 @@
 {
   "app.name": "GET A JOB",
-  "app.description": "Real job openings ranked against your CV, with a link to each posting.",
   "about.title": "How it works",
   "about.what": "GET A JOB is a free job search with no account, for any career or trade, designed mainly for Mexico.",
   "home.cv": "Upload your CV as a PDF or fill in your profile by hand.",
   "home.profile": "Check your role, your experience and where you want to work.",
   "home.results": "We rank them against your profile. Each one says where it comes from and links to its posting.",
-  "home.start": "Find jobs",
   "steps.label": "Steps",
   "cv.drop": "Drag the file here, or click",
   "cv.choose": "Choose PDF",
@@ -129,7 +127,7 @@
   "privacy.sourcesNone": "Greenhouse, Lever, Ashby, Workable and Teamtailor are asked for the job lists of a fixed set of companies: they receive nothing about your search.",
   "privacy.sourcesLinks": "Links to other sites, such as LinkedIn, can carry the job title and place. These are sent only if you open them.",
   "privacy.browserTitle": "What stays in your browser",
-  "privacy.session": "The searches made in this tab, with the profile used and the results, so they are not repeated. They are normally erased when you close the tab.",
+  "privacy.session": "The profile you fill in and this tab's searches, with their results, so they survive a reload and are not repeated. They are normally erased when you close the tab.",
   "privacy.language": "The language you choose in the selector.",
   "privacy.cookies": "This app uses no cookies and no analytics.",
   "privacy.contactTitle": "Who is responsible and how to reach them",
@@ -139,5 +137,6 @@
   "notFound.text": "The address you opened does not exist.",
   "crash.title": "Something went wrong",
   "crash.text": "The page could not be shown. Try again.",
-  "crash.retry": "Try again"
+  "crash.retry": "Try again",
+  "loading.cancel": "Cancel"
 }

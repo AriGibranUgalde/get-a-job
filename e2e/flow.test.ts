@@ -51,14 +51,25 @@ const choose = async (file: string) => (await find(driver, "cv-input")).sendKeys
 describe("home page", () => {
   beforeEach(() => land(driver));
 
-  it("explains the three steps and starts the process with the keyboard", async () => {
-    expect(await driver.findElements(By.css(".how li"))).toHaveLength(3);
-    expect(await count(driver, "cv-input")).toBe(0);
-    expect(await driver.findElements(By.css(".steps"))).toHaveLength(0);
-
-    await tabTo(driver, "start");
-    await driver.actions().sendKeys(Key.ENTER).perform();
+  it("offers the upload right away and explains the three steps", async () => {
     await find(driver, "cv-input");
+    expect(await driver.findElements(By.css(".how li"))).toHaveLength(3);
+    expect(await driver.findElements(By.css(".steps li"))).toHaveLength(3);
+  });
+
+  it("keeps the chosen file and the consent after visiting the profile", async () => {
+    await interceptFetch(driver);
+    await choose(pdf);
+    await click(driver, "consent");
+    await click(driver, "manual");
+    await driver.navigate().back();
+    await view(driver, "cv");
+
+    expect(await driver.findElement(By.css(".filename")).getText()).toBe("cv.pdf");
+    expect(await (await find(driver, "consent")).isSelected()).toBe(true);
+    await click(driver, "analyze");
+    await find(driver, "profile-title");
+    expect(await apiCalls(driver)).toHaveLength(1);
   });
 });
 
@@ -195,6 +206,18 @@ describe("refresh and loading overlay", () => {
     expect(await textOf(driver, "notice")).not.toBe("");
   });
 
+  it("lets the visitor cancel the wait", async () => {
+    await searchManually(driver, found);
+    await holdFetch(driver);
+    await click(driver, "refresh");
+    await (await find(driver, "cancel")).click();
+
+    await idle(driver);
+    expect(await (await find(driver, "refresh")).isEnabled()).toBe(true);
+    await releaseFetch(driver, 200, empty);
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
+  });
+
   it("keeps the list when a refresh fails and replaces it when it works", async () => {
     await searchManually(driver, found);
     await holdFetch(driver);
@@ -239,7 +262,7 @@ describe("privacy and brand", () => {
     await click(driver, "manual");
     await click(driver, "privacy-link");
     await driver.findElement(By.css('dialog [data-testid="brand"]')).click();
-    await find(driver, "start");
+    await view(driver, "cv");
 
     await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
   });
@@ -247,7 +270,7 @@ describe("privacy and brand", () => {
   it("returns to the home page from the brand and keeps the results", async () => {
     await searchManually(driver, found);
     await click(driver, "brand");
-    await click(driver, "start");
+    await view(driver, "cv");
     await driver.findElement(By.css(".steps li:nth-child(3) button:enabled")).click();
 
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
@@ -283,34 +306,38 @@ describe("browser history", () => {
   const focusedTag = () => driver.executeScript<string>("return document.activeElement.tagName");
 
   it("moves between screens and keeps the draft and the results", async () => {
-    const url = await driver.getCurrentUrl();
     await searchManually(driver, found);
 
     await back("profile");
     expect(await (await find(driver, "profile-title")).getAttribute("value")).toBe("Backend Developer");
     await driver.wait(async () => (await focusedTag()) === "H1", 5_000, "heading not focused");
     await back("cv");
-    await back("home");
-    await forward("cv");
     await forward("profile");
     await forward("results");
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
-    expect(await driver.getCurrentUrl()).toBe(url);
+    expect(await driver.getCurrentUrl()).toBe(`${BASE_URL}/#vacantes`);
 
     await click(driver, "brand");
-    await view(driver, "home");
+    await view(driver, "cv");
     await back("results");
   });
 
-  it("starts at home after a reload and survives going back to lost results", async () => {
+  it("keeps the profile and the results after a reload", async () => {
     await searchManually(driver, found);
     await driver.navigate().refresh();
-    await hydrated(driver);
-    await view(driver, "home");
 
+    await view(driver, "results");
+    expect(await count(driver, "job-card")).toBe(found.jobs.length);
     await back("profile");
-    await forward("profile");
-    expect(await count(driver, "job-card")).toBe(0);
+    expect(await (await find(driver, "profile-title")).getAttribute("value")).toBe("Backend Developer");
+  });
+
+  it("opens the profile when the address asks for results that do not exist", async () => {
+    await driver.get(`${BASE_URL}/robots.txt`);
+    await driver.get(`${BASE_URL}/#vacantes`);
+
+    await view(driver, "profile");
+    expect(await driver.getCurrentUrl()).toBe(`${BASE_URL}/#perfil`);
   });
 
   it("drops a running search when going back", async () => {

@@ -1,12 +1,10 @@
 {
   "app.name": "GET A JOB",
-  "app.description": "De vraies offres classées selon votre CV, avec un lien vers chaque annonce.",
   "about.title": "Comment ça marche",
   "about.what": "GET A JOB est un moteur de recherche d’emploi gratuit et sans compte, pour tous les métiers, pensé surtout pour le Mexique.",
   "home.cv": "Importez votre CV en PDF ou remplissez votre profil à la main.",
   "home.profile": "Vérifiez votre poste, votre expérience et où vous voulez travailler.",
   "home.results": "Nous les classons selon votre profil. Chacune indique sa provenance et renvoie à l’annonce.",
-  "home.start": "Chercher des offres",
   "steps.label": "Étapes",
   "cv.drop": "Glissez le fichier ici ou cliquez",
   "cv.choose": "Choisir un PDF",
@@ -129,7 +127,7 @@
   "privacy.sourcesNone": "Nous demandons à Greenhouse, Lever, Ashby, Workable et Teamtailor les offres d’une liste fixe d’entreprises : elles ne reçoivent rien de votre recherche.",
   "privacy.sourcesLinks": "Les liens vers d’autres sites, comme LinkedIn, peuvent contenir le poste et le lieu. Ils ne sont transmis que si vous les ouvrez.",
   "privacy.browserTitle": "Ce qui reste dans votre navigateur",
-  "privacy.session": "Les recherches faites dans cet onglet, avec le profil utilisé et les résultats, pour ne pas les répéter. Elles sont normalement effacées à la fermeture de l’onglet.",
+  "privacy.session": "Le profil que vous remplissez et les recherches de cet onglet, avec leurs résultats, pour qu’ils survivent à un rechargement et ne soient pas répétés. Ils sont normalement effacés à la fermeture de l’onglet.",
   "privacy.language": "La langue que vous choisissez dans le sélecteur.",
   "privacy.cookies": "Cette application n’utilise ni cookies ni outils d’analyse d’audience.",
   "privacy.contactTitle": "Responsable et contact",
@@ -139,5 +137,6 @@
   "notFound.text": "L’adresse ouverte n’existe pas.",
   "crash.title": "Un problème est survenu",
   "crash.text": "Impossible d’afficher la page. Réessayez.",
-  "crash.retry": "Réessayer"
+  "crash.retry": "Réessayer",
+  "loading.cancel": "Annuler"
 }
