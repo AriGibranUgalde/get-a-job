@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { scoreJobs } from "@/lib/ai/score";
-import { groupJobs, MAX_RESULTS, preview, resultsTitle, SCORED_LIMIT } from "@/lib/client/results";
+import { groupJobs, MAX_RESULTS, noticeKey, preview, resultsTitle, SCORED_LIMIT } from "@/lib/client/results";
 import type { RankedJob } from "@/lib/types";
 
 const chatJson = vi.hoisted(() => vi.fn(async (_options: { user: string }) => ({ scores: [] })));
@@ -42,5 +42,13 @@ describe("preview", () => {
 
   it("cuts text without separators at the limit", () => {
     expect(preview("x".repeat(100), 10)).toBe(`${"x".repeat(10)}…`);
+  });
+});
+
+describe("noticeKey", () => {
+  it("does not promise a retry once the daily scoring cap is used up", () => {
+    expect(noticeKey({ code: "ai_unavailable", detail: "daily" })).toBe("results.aiDaily");
+    expect(noticeKey({ code: "ai_unavailable", detail: "quota" })).toBe("results.aiUnavailable");
+    expect(noticeKey({ code: "source_failed", detail: "Lever" })).toBe("results.sourceFailed");
   });
 });

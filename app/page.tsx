@@ -17,6 +17,7 @@ import { screenAt, STEPS, type Step } from "@/lib/client/history";
 import { browserCountry, draftFromProfile, emptyDraft, searchRequest, type SearchRequest } from "@/lib/client/profile";
 import { resetTime } from "@/lib/client/reset";
 import { resultsTitle } from "@/lib/client/results";
+import { CV_ERRORS } from "@/lib/cv/pdf";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
 
@@ -31,6 +32,7 @@ export default function Home() {
   const opener = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const notice = useRef<HTMLParagraphElement>(null);
   const run = useRef(0);
 
   useEffect(() => {
@@ -46,6 +48,10 @@ export default function Home() {
   useEffect(() => {
     if (moved.current) heading.current?.focus();
   }, [step]);
+
+  useEffect(() => {
+    if (problem && !busy) notice.current?.scrollIntoView({ block: "nearest" });
+  }, [problem, busy]);
 
   useEffect(() => {
     const travel = (event: PopStateEvent) => {
@@ -86,9 +92,13 @@ export default function Home() {
   };
 
   const analyze = async (file: File) => {
+    setProblem(null);
     const result = await during("cv.reading", analyzeCv(file));
     if (!result) return;
-    if ("error" in result) return go("profile", `error.${result.error satisfies ProfileError}`);
+    if ("error" in result) {
+      const wrongFile = (CV_ERRORS as readonly string[]).includes(result.error);
+      return go(wrongFile ? "cv" : "profile", `error.${result.error satisfies ProfileError}`);
+    }
     setDraft((current) => draftFromProfile(current, result.profile));
     go("profile");
   };
@@ -175,8 +185,8 @@ export default function Home() {
               )}
             </div>
             <div className="content stack">
-              {problem && step !== "results" && <p className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
-              {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onManual={() => go("profile")} />}
+              {problem && step !== "results" && <p ref={notice} className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
+              {step === "cv" && <CvUpload busy={busy} onAnalyze={analyze} onChoose={() => setProblem(null)} onManual={() => go("profile")} />}
               {step === "profile" && <ProfileForm draft={draft} busy={busy} onChange={setDraft} onSearch={searchDraft} />}
               {step === "results" && found && (
                 <div className="search-layout">

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CvUpload } from "@/components/CvUpload";
 
-const render = (busy: boolean) => renderToStaticMarkup(createElement(CvUpload, { busy, onAnalyze() {}, onManual() {} }));
+const render = (busy: boolean) => renderToStaticMarkup(createElement(CvUpload, { busy, onAnalyze() {}, onChoose() {}, onManual() {} }));
 const link = (busy: boolean) => render(busy).match(/<a [^>]*href="\/privacidad"[^>]*>/)?.[0];
 
 describe("privacy link on the CV step", () => {

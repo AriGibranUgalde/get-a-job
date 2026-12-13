@@ -140,3 +140,17 @@ describe("searchJobs", () => {
     expect(await searchJobs(request)).toEqual({ error: "failed" });
   });
 });
+
+describe("searchJobs after the daily scoring cap", () => {
+  it("reuses the unscored answer until the cap resets at UTC midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 0, 1, 23, 0) });
+    const spent = { jobs: [], warnings: [{ code: "ai_unavailable", detail: "daily" }], links: [] };
+    fetchMock.mockImplementation(async () => reply(200, spent));
+    await searchJobs(request);
+    await searchJobs(request);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(61 * 60_000);
+    await searchJobs(request);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

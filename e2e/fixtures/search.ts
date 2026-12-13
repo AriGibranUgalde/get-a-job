@@ -26,7 +26,10 @@ const links = [
 export const found: SearchResponse = {
   jobs: [
     job("1", "Backend Developer", "https://example.com/jobs/1"),
-    job("2", `Platform Engineer ${"Infrastructure".repeat(6)}`, `https://example.com/jobs/${"a".repeat(120)}`),
+    {
+      ...job("2", `Platform Engineer ${"Infrastructure".repeat(6)}`, `https://example.com/jobs/${"a".repeat(120)}`),
+      location: "Argentina, Bolivia, Chile, Colombia, Costa Rica, Ecuador, Guatemala, Mexico, Peru, Uruguay",
+    },
   ],
   warnings: [],
   links,

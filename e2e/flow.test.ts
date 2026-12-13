@@ -62,6 +62,15 @@ describe("home page", () => {
   });
 });
 
+describe("missing page", () => {
+  it("keeps the brand and offers a way back", async () => {
+    await driver.get(`${BASE_URL}/no-existe`);
+    await find(driver, "not-found");
+    await find(driver, "brand");
+    expect(await hrefs(driver, '[data-testid="not-found"]')).toEqual(["/"]);
+  });
+});
+
 describe("CV step", () => {
   beforeEach(() => open(driver));
 
@@ -106,7 +115,12 @@ describe("CV step", () => {
     await click(driver, "analyze");
 
     expect(await textOf(driver, "notice")).toContain("PDF");
+    expect(await count(driver, "profile-title")).toBe(0);
+    await find(driver, "cv-input");
     expect(await apiCalls(driver)).toEqual([]);
+
+    await choose(pdf);
+    await driver.wait(async () => (await count(driver, "notice")) === 0, 5_000, "stale notice");
   });
 
   it("starts with the keyboard only", async () => {
@@ -133,6 +147,9 @@ describe("results", () => {
     expect(await reason.isDisplayed()).toBe(false);
     await driver.findElement(By.css(".why summary")).click();
     expect(await reason.isDisplayed()).toBe(true);
+    for (const summary of await driver.findElements(By.css(".job summary"))) {
+      expect((await summary.getRect()).height).toBeGreaterThanOrEqual(24);
+    }
     const [call] = await apiCalls(driver);
     expect(JSON.parse(call.body).profile.title).toBe("Backend Developer");
   });

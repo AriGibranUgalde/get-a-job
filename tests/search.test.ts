@@ -201,3 +201,11 @@ describe("POST /api/vacantes", () => {
     expect((await send(body, "8.0.0.4")).status).toBe(429);
   });
 });
+
+describe("site-wide scoring cap", () => {
+  it("is reported apart from a busy model", async () => {
+    const { allowAi } = await import("@/lib/limits");
+    for (let i = 0; i < 100; i++) await allowAi("busqueda");
+    expect((await search(input)).warnings).toContainEqual({ code: "ai_unavailable", detail: "daily" });
+  });
+});

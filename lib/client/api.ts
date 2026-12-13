@@ -1,5 +1,6 @@
 import { CvReadError, extractPdfText, prepareCvText, validateCvFile, type CvError } from "@/lib/cv/pdf";
 import type { SearchRequest } from "@/lib/client/profile";
+import { nextReset } from "@/lib/client/reset";
 import type { Profile, SearchResponse } from "@/lib/types";
 
 export type SearchError = "invalid" | "limit" | "failed";
@@ -62,8 +63,10 @@ export async function searchJobs(request: SearchRequest, fresh = false): Promise
   const response = result.data as SearchResponse;
   if (!Array.isArray(response?.jobs) || !Array.isArray(response.warnings) || !Array.isArray(response.links)) return { error: "failed" };
   try {
-    if (response.warnings.every((warning) => warning.code !== "ai_unavailable")) {
-      const expires = response.warnings.length ? Date.now() + PARTIAL_LIFE : undefined;
+    const capped = response.warnings.some((warning) => warning.code === "ai_unavailable" && warning.detail === "daily");
+    if (capped || response.warnings.every((warning) => warning.code !== "ai_unavailable")) {
+      const partial = response.warnings.some((warning) => warning.code !== "ai_unavailable");
+      const expires = partial ? Date.now() + PARTIAL_LIFE : capped ? nextReset() : undefined;
       sessionStorage.setItem(key, JSON.stringify({ ...response, expires }));
     } else {
       sessionStorage.removeItem(key);

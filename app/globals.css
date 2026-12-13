@@ -1043,6 +1043,11 @@ a.button {
   font-size: var(--text-sm);
 }
 
+.job summary {
+  min-block-size: 1.5rem;
+  cursor: pointer;
+}
+
 .why summary {
   display: flex;
   align-items: center;

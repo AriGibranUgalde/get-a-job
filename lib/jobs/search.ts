@@ -16,7 +16,7 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
   if (partial.length) warnings.push({ code: "source_partial", detail: partial.join(", ") });
   let ranked = rankLocally(dedupe(filterJobs(jobs, criteria)), criteria);
   if (ranked.length && !(await allowAi("busqueda"))) {
-    warnings.push({ code: "ai_unavailable", detail: "quota" });
+    warnings.push({ code: "ai_unavailable", detail: "daily" });
   } else if (ranked.length) {
     try {
       const scores = new Map((await scoreJobs(criteria.profile, ranked, criteria.locale)).map((entry) => [entry.id, entry]));
