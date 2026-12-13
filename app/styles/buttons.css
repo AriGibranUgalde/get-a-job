@@ -1,0 +1,121 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.step-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--rule);
+}
+
+.step-foot > :first-child {
+  flex: 1 1 14rem;
+}
+
+.step-foot .check {
+  align-items: center;
+}
+
+.step-foot .check input {
+  margin: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control);
+  padding-block: 0.625rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--pen);
+  border-radius: var(--radius);
+  background: var(--pen);
+  color: var(--on-pen);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  cursor: pointer;
+}
+
+.button.quiet {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.button:hover:enabled {
+  box-shadow: 0 0 0 0.125rem var(--line);
+}
+
+a.button {
+  text-decoration: none;
+}
+
+.button.quiet:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--tint);
+}
+
+.button.small {
+  gap: var(--space-1);
+  min-block-size: var(--target);
+  padding-block: 0.5rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.button svg {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.actions .button {
+  flex: 0 1 14rem;
+}
+
+.actions.paired {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12rem, 1fr);
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .steps button {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .actions.paired {
+    grid-auto-flow: row;
+    inline-size: 100%;
+  }
+
+  .step-foot > p {
+    text-align: center;
+  }
+
+  .step-foot > .button {
+    flex: 1 1 100%;
+  }
+}

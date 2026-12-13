@@ -1,0 +1,72 @@
+.busy {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  border: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.busy[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.busy::backdrop {
+  background: transparent;
+}
+
+.busy:focus-visible {
+  outline: none;
+}
+
+.scan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  inline-size: 4rem;
+}
+
+.scan i {
+  block-size: 0.5rem;
+  background: var(--rule);
+  animation: read 1.5s ease-in-out infinite;
+}
+
+.scan i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.scan i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes read {
+  30% {
+    background: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan i {
+    animation: none;
+    background: var(--ink);
+  }
+}

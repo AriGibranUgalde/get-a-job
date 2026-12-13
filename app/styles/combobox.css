@@ -1,0 +1,151 @@
+.combobox {
+  position: relative;
+}
+
+.listbox {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline: 0;
+  z-index: 2;
+  max-block-size: 15rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ground);
+  list-style: none;
+}
+
+.listbox li {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.listbox li:hover {
+  background: var(--tint);
+}
+
+.listbox li[aria-selected="true"] {
+  background: var(--pen);
+  color: var(--on-pen);
+}
+
+.filters:has([aria-expanded="true"][role="combobox"]) .filters-foot {
+  position: static;
+}
+
+.token-field {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: var(--control);
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ground);
+  cursor: text;
+}
+
+.token-field:has(input:focus-visible) {
+  outline: var(--focus) solid var(--pen);
+  outline-offset: var(--focus);
+}
+
+.token-field .tags {
+  display: contents;
+}
+
+.token-field .tags button {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+}
+
+.token-field .combobox {
+  position: static;
+  flex: 1 1 5rem;
+}
+
+.token-field .combobox input {
+  min-block-size: 2.5rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  background: none;
+  outline: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline-start: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+}
+
+.tags button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--target);
+  block-size: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.tags svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.tags path,
+.icon-button path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--target);
+  block-size: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--tint);
+}
+
+.icon-button svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
