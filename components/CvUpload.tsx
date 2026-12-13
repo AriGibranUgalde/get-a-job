@@ -6,9 +6,9 @@ import { useI18n } from "@/components/I18nProvider";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { validateCvFile } from "@/lib/cv/pdf";
 
-type Props = { busy: boolean; onAnalyze: (file: File) => void; onManual: () => void };
+type Props = { busy: boolean; onAnalyze: (file: File) => void; onChoose: () => void; onManual: () => void };
 
-export function CvUpload({ busy, onAnalyze, onManual }: Props) {
+export function CvUpload({ busy, onAnalyze, onChoose, onManual }: Props) {
   const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
@@ -30,7 +30,10 @@ export function CvUpload({ busy, onAnalyze, onManual }: Props) {
           required
           disabled={busy}
           aria-describedby="cv-limits"
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            onChoose();
+          }}
           onDragEnter={() => setOver(true)}
           onDragLeave={() => setOver(false)}
           onDrop={() => setOver(false)}

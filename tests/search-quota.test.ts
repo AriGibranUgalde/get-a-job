@@ -22,7 +22,7 @@ describe("global scoring quota", () => {
     const profile = { title: "Contador", relatedTitles: [], yearsExperience: 1, skills: [], languages: [], country: "" };
     const result = await search({ profile, modes: [], country: "", region: "", locale: "es" });
     expect(result.jobs).toHaveLength(1);
-    expect(result.warnings).toEqual([{ code: "ai_unavailable", detail: "quota" }]);
+    expect(result.warnings).toEqual([{ code: "ai_unavailable", detail: "daily" }]);
     expect(scoreJobs).not.toHaveBeenCalled();
   });
 });

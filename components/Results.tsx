@@ -3,18 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { JobCard } from "@/components/JobCard";
-import { groupJobs, PAGE_SIZE, SCORED_LIMIT } from "@/lib/client/results";
+import { resetTime } from "@/lib/client/reset";
+import { groupJobs, noticeKey, PAGE_SIZE, SCORED_LIMIT } from "@/lib/client/results";
 import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob, SearchResponse } from "@/lib/types";
 
-const NOTICES = {
-  source_failed: "results.sourceFailed",
-  source_partial: "results.sourcePartial",
-  ai_unavailable: "results.aiUnavailable",
-} as const;
-
 export function Results({ response, busy }: { response: SearchResponse; busy: boolean }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { jobs, warnings } = response;
   const links = response.links.filter((link) => isWebUrl(link.url));
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -53,7 +48,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
     <div ref={root} className="results stack" aria-busy={busy}>
       {warnings.map((warning) => (
         <p key={`${warning.code}:${warning.detail}`} className="notice" data-testid="notice" role="status">
-          {t(NOTICES[warning.code], { source: warning.detail })}
+          {t(noticeKey(warning), { source: warning.detail, time: resetTime(locale) })}
         </p>
       ))}
       {jobs.length === 0 ? (

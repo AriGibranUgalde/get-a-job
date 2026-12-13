@@ -1,6 +1,7 @@
 import { redactContacts } from "@/lib/cv/redact";
 
-export type CvError = "not_pdf" | "too_big" | "too_many_pages" | "no_text" | "unreadable";
+export const CV_ERRORS = ["not_pdf", "too_big", "too_many_pages", "no_text", "unreadable"] as const;
+export type CvError = (typeof CV_ERRORS)[number];
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_PAGES = 10;
