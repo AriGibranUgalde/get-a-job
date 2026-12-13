@@ -104,7 +104,7 @@ Unit tests (Vitest, in `tests/`) use sample responses.
 
 Scoring quality (`npm run quality`) runs the three CVs in `tests/fixtures/cv/` against the real model and job sources, using `GROQ_API_KEY` from `.env.local`. It spends about 12,000 tokens per CV and takes four minutes because of the per-minute limit.
 
-Browser tests (Selenium, in `e2e/`) start from the home screen. They need Chrome and the app running without `GROQ_API_KEY`, because they check the fall back to the manual form when there is no AI:
+Browser tests (Selenium, in `e2e/`) start from the CV step, which is the home page. They need Chrome and the app running without `GROQ_API_KEY`, because they check the fall back to the manual form when there is no AI:
 
 ```bash
 npm run dev

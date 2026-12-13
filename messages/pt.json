@@ -1,12 +1,10 @@
 {
   "app.name": "GET A JOB",
-  "app.description": "Vagas reais ordenadas pelo seu currículo, com link para cada publicação.",
   "about.title": "Como funciona",
   "about.what": "GET A JOB é um buscador de emprego gratuito e sem conta, para qualquer carreira ou ofício, pensado sobretudo para o México.",
   "home.cv": "Envie seu currículo em PDF ou preencha o perfil à mão.",
   "home.profile": "Revise seu cargo, sua experiência e onde quer trabalhar.",
   "home.results": "Ordenamos as vagas pelo seu perfil. Cada uma diz de onde vem e leva à publicação.",
-  "home.start": "Buscar vagas",
   "steps.label": "Etapas",
   "cv.drop": "Arraste o arquivo aqui ou clique",
   "cv.choose": "Escolher PDF",
@@ -129,7 +127,7 @@
   "privacy.sourcesNone": "À Greenhouse, à Lever, à Ashby, à Workable e à Teamtailor pedimos a lista de vagas de um conjunto fixo de empresas: elas não recebem nada da sua busca.",
   "privacy.sourcesLinks": "Os links para outros sites, como o LinkedIn, podem levar o cargo e o local. Eles só são enviados se você os abrir.",
   "privacy.browserTitle": "O que fica no seu navegador",
-  "privacy.session": "As buscas feitas nesta aba, com o perfil usado e os resultados, para não repeti-las. Normalmente são apagadas quando você fecha a aba.",
+  "privacy.session": "O perfil que você preenche e as buscas desta aba, com os resultados, para que não se percam ao recarregar nem se repitam. Normalmente são apagados ao fechar a aba.",
   "privacy.language": "O idioma que você escolher no seletor.",
   "privacy.cookies": "Este aplicativo não usa cookies nem ferramentas de análise.",
   "privacy.contactTitle": "Responsável e contato",
@@ -139,5 +137,6 @@
   "notFound.text": "O endereço que você abriu não existe.",
   "crash.title": "Algo deu errado",
   "crash.text": "Não foi possível mostrar a página. Tente novamente.",
-  "crash.retry": "Tentar novamente"
+  "crash.retry": "Tentar novamente",
+  "loading.cancel": "Cancelar"
 }

@@ -1,12 +1,10 @@
 {
   "app.name": "GET A JOB",
-  "app.description": "Echte Stellenangebote, nach deinem Lebenslauf sortiert, mit Link zu jeder Anzeige.",
   "about.title": "So funktioniert es",
   "about.what": "GET A JOB ist eine kostenlose Jobsuche ohne Konto, für jeden Beruf und vor allem für Mexiko gedacht.",
   "home.cv": "Lade deinen Lebenslauf als PDF hoch oder fülle dein Profil selbst aus.",
   "home.profile": "Prüfe deine Position, deine Erfahrung und wo du arbeiten möchtest.",
   "home.results": "Wir sortieren sie nach deinem Profil. Jede nennt ihre Herkunft und führt zur Anzeige.",
-  "home.start": "Stellen suchen",
   "steps.label": "Schritte",
   "cv.drop": "Datei hierher ziehen oder klicken",
   "cv.choose": "PDF auswählen",
@@ -129,7 +127,7 @@
   "privacy.sourcesNone": "Bei Greenhouse, Lever, Ashby, Workable und Teamtailor werden die Stellen einer festen Liste von Unternehmen abgerufen: Sie erhalten nichts über deine Suche.",
   "privacy.sourcesLinks": "Links zu anderen Seiten, etwa LinkedIn, können Position und Ort enthalten. Sie werden nur übermittelt, wenn du sie öffnest.",
   "privacy.browserTitle": "Was in deinem Browser bleibt",
-  "privacy.session": "Die Suchen in diesem Tab mit verwendetem Profil und Ergebnissen, damit sie nicht wiederholt werden. Sie werden normalerweise beim Schließen des Tabs gelöscht.",
+  "privacy.session": "Das Profil, das du ausfüllst, und die Suchen dieses Tabs samt Ergebnissen, damit sie beim Neuladen nicht verloren gehen und nicht wiederholt werden. Sie werden normalerweise beim Schließen des Tabs gelöscht.",
   "privacy.language": "Die Sprache, die du im Auswahlfeld wählst.",
   "privacy.cookies": "Diese Anwendung nutzt keine Cookies und keine Analysewerkzeuge.",
   "privacy.contactTitle": "Verantwortliche Person und Kontakt",
@@ -139,5 +137,6 @@
   "notFound.text": "Die geöffnete Adresse gibt es nicht.",
   "crash.title": "Etwas ist schiefgelaufen",
   "crash.text": "Die Seite konnte nicht angezeigt werden. Versuche es erneut.",
-  "crash.retry": "Erneut versuchen"
+  "crash.retry": "Erneut versuchen",
+  "loading.cancel": "Abbrechen"
 }

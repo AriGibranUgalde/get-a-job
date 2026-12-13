@@ -6,12 +6,18 @@ import { useI18n } from "@/components/I18nProvider";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { validateCvFile } from "@/lib/cv/pdf";
 
-type Props = { busy: boolean; onAnalyze: (file: File) => void; onChoose: () => void; onManual: () => void };
+type Props = {
+  busy: boolean;
+  file: File | null;
+  consent: boolean;
+  onFile: (file: File | null) => void;
+  onConsent: (consent: boolean) => void;
+  onAnalyze: (file: File) => void;
+  onManual: () => void;
+};
 
-export function CvUpload({ busy, onAnalyze, onChoose, onManual }: Props) {
+export function CvUpload({ busy, file, consent, onFile, onConsent, onAnalyze, onManual }: Props) {
   const { t } = useI18n();
-  const [file, setFile] = useState<File | null>(null);
-  const [consent, setConsent] = useState(false);
   const [over, setOver] = useState(false);
 
   const submit = (event: FormEvent) => {
@@ -27,13 +33,10 @@ export function CvUpload({ busy, onAnalyze, onChoose, onManual }: Props) {
           data-testid="cv-input"
           type="file"
           accept="application/pdf"
-          required
+          required={!file}
           disabled={busy}
           aria-describedby="cv-limits"
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null);
-            onChoose();
-          }}
+          onChange={(event) => onFile(event.target.files?.[0] ?? null)}
           onDragEnter={() => setOver(true)}
           onDragLeave={() => setOver(false)}
           onDrop={() => setOver(false)}
@@ -64,7 +67,7 @@ export function CvUpload({ busy, onAnalyze, onChoose, onManual }: Props) {
             checked={consent}
             disabled={busy}
             aria-describedby="cv-notice"
-            onChange={(event) => setConsent(event.target.checked)}
+            onChange={(event) => onConsent(event.target.checked)}
           />
           <span>{t("cv.consent")}</span>
         </label>

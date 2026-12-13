@@ -37,17 +37,18 @@ export const textOf = async (driver: WebDriver, id: string) => {
 };
 
 export async function hydrated(driver: WebDriver) {
-  const start = await find(driver, "start");
+  const input = await find(driver, "cv-input");
   await driver.wait(
-    () => driver.executeScript<boolean>("return Object.keys(arguments[0]).some((key) => key.startsWith('__reactProps'))", start),
+    () => driver.executeScript<boolean>("return Object.keys(arguments[0]).some((key) => key.startsWith('__reactProps'))", input),
     WAIT,
     "page did not hydrate",
   );
 }
 
 export async function land(driver: WebDriver) {
-  await driver.get(BASE_URL);
+  await driver.get(`${BASE_URL}/robots.txt`);
   await driver.executeScript("sessionStorage.clear()");
+  await driver.get(BASE_URL);
   await hydrated(driver);
 }
 
@@ -56,8 +57,6 @@ export const view = (driver: WebDriver, name: string) =>
 
 export async function open(driver: WebDriver) {
   await land(driver);
-  await click(driver, "start");
-  await find(driver, "cv-input");
 }
 
 export async function interceptFetch(driver: WebDriver, search: SearchResponse | null = null) {

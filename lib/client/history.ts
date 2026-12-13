@@ -1,8 +1,11 @@
 export const STEPS = ["cv", "profile", "results"] as const;
-export type Step = (typeof STEPS)[number] | "home";
+export type Step = (typeof STEPS)[number];
 
-export function screenAt(state: unknown, hasResults: boolean): Step {
-  const screen = (state as { screen?: unknown } | null | undefined)?.screen;
-  const step = STEPS.find((name) => name === screen) ?? "home";
+const HASH: Record<Step, string> = { cv: "", profile: "#perfil", results: "#vacantes" };
+
+export const urlOf = (step: Step, pathname: string) => `${pathname}${HASH[step]}`;
+
+export function screenAt(hash: string, hasResults: boolean): Step {
+  const step = STEPS.find((name) => HASH[name] === hash) ?? "cv";
   return step === "results" && !hasResults ? "profile" : step;
 }

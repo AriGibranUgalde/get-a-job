@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-export function Loading({ label }: { label: string }) {
+type Props = { label: string; cancelLabel: string; onCancel: () => void };
+
+export function Loading({ label, cancelLabel, onCancel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState("");
   const text = useId();
@@ -20,7 +22,10 @@ export function Loading({ label }: { label: string }) {
       className="busy"
       data-testid="loading"
       aria-labelledby={text}
-      onCancel={(event) => event.preventDefault()}
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
       onClose={(event) => {
         if (label && !event.currentTarget.open) event.currentTarget.showModal();
       }}
@@ -31,6 +36,9 @@ export function Loading({ label }: { label: string }) {
         <i />
       </span>
       <p id={text} role="status">{shown}</p>
+      <button type="button" className="button quiet" data-testid="cancel" onClick={onCancel}>
+        {cancelLabel}
+      </button>
     </dialog>
   );
 }
