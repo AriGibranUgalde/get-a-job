@@ -1,0 +1,73 @@
+.view-home {
+  flex: 1;
+  align-content: space-evenly;
+}
+
+.view-home h1 {
+  flex-basis: 100%;
+  font-size: var(--text-hero);
+  line-height: 1;
+}
+
+.view-home h1 span {
+  display: inline-block;
+  padding: 0.04em 0.14em 0.08em;
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.view-home .intro {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.view-home .lead {
+  flex: 0 1 44ch;
+  max-inline-size: 44ch;
+  font-size: var(--text-lg);
+}
+
+.view-home .button {
+  min-block-size: 3.5rem;
+  padding-inline: var(--space-5);
+  font-size: var(--text-lg);
+}
+
+main:has(.view-home) .top .brand {
+  visibility: hidden;
+}
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  column-gap: var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+
+.how li {
+  position: relative;
+  padding-block: var(--space-3);
+  padding-inline-start: 2.5rem;
+  border-block-start: 1px solid var(--rule);
+  counter-increment: how;
+}
+
+.how li::before {
+  content: counter(how);
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--soft);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.how p {
+  color: var(--soft);
+}

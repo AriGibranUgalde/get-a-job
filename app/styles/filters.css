@@ -1,0 +1,73 @@
+.search-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: var(--space-2);
+}
+
+.filters h2 {
+  display: none;
+}
+
+.filters-toggle {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  min-block-size: var(--target);
+  padding: 0;
+  padding-inline-end: 2rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.filters-toggle span {
+  color: var(--soft);
+  font-size: var(--text-sm);
+}
+
+.filters-toggle::after {
+  content: "+";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  translate: 0 -50%;
+  font-size: var(--text-lg);
+}
+
+.filters[data-open] .filters-toggle::after {
+  content: "\2212";
+}
+
+.filters:not([data-open]) :is(form, .filters-foot .button) {
+  display: none;
+}
+
+.filters .stack {
+  gap: var(--space-3);
+}
+
+.filters-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--ground);
+}
+
+.filters .row > * {
+  flex: 1 1 100%;
+}
+
+.filters:not([data-open]) .filters-foot:not(:has(.notice)) {
+  display: none;
+}

@@ -1,0 +1,44 @@
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.site-foot > a,
+.signature a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+}
+
+.site-foot .hint {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  max-inline-size: 100%;
+  color: var(--soft);
+}
+
+main > :nth-last-child(2) {
+  margin-block-end: var(--space-5);
+}
+
+@media (max-width: 48rem) {
+  .site-foot,
+  .signature {
+    justify-content: center;
+    text-align: center;
+  }
+}

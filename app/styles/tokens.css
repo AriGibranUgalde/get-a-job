@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#ffffff, #0f1420);
+  --ink: light-dark(#14213d, #e9edf6);
+  --soft: light-dark(#4a5573, #a9b3cb);
+  --line: light-dark(#7a849e, #6d7894);
+  --rule: light-dark(#e2e6ef, #262f45);
+  --pen: light-dark(#1b3a9e, #a3bcff);
+  --on-pen: light-dark(#ffffff, #0f1420);
+  --marker: #ffd94a;
+  --on-marker: #14213d;
+  --tint: light-dark(#f4f6fa, #181f30);
+  --note: light-dark(#fff8d9, #29271c);
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-pill: 2rem;
+  --target: 2.75rem;
+  --control: 3rem;
+  --focus: 0.1875rem;
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: clamp(2rem, 5vw, 3rem);
+  --column: 34rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.15rem + 1.75vw, 2.25rem);
+  --text-hero: clamp(3rem, min(13vw, 24vh), 12rem);
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+}
