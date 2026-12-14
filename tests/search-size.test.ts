@@ -20,6 +20,6 @@ describe("search response size", () => {
     const profile = { title: "Developer", relatedTitles: [], yearsExperience: 1, skills: [], languages: [], country: "" };
     const { jobs } = await search({ profile, modes: [], country: "", region: "", locale: "es" });
     expect(jobs).toHaveLength(60);
-    expect(Math.max(...jobs.map((job) => job.description.length))).toBe(600);
+    expect(Math.max(...jobs.map((job) => job.description.length))).toBe(2000);
   });
 });

@@ -138,5 +138,11 @@
   "crash.title": "Algo deu errado",
   "crash.text": "Não foi possível mostrar a página. Tente novamente.",
   "crash.retry": "Tentar novamente",
-  "loading.cancel": "Cancelar"
+  "loading.cancel": "Cancelar",
+  "job.read": "Ler a vaga",
+  "job.apply": "Ir para a publicação",
+  "job.matches": "Coincide: {list}",
+  "results.sort": "Ordenar por",
+  "sort.match": "Correspondência",
+  "sort.date": "Mais recentes"
 }

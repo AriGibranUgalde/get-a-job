@@ -138,5 +138,11 @@
   "crash.title": "Un problème est survenu",
   "crash.text": "Impossible d’afficher la page. Réessayez.",
   "crash.retry": "Réessayer",
-  "loading.cancel": "Annuler"
+  "loading.cancel": "Annuler",
+  "job.read": "Lire l’offre",
+  "job.apply": "Voir l’annonce",
+  "job.matches": "Correspond : {list}",
+  "results.sort": "Trier par",
+  "sort.match": "Pertinence",
+  "sort.date": "Plus récentes"
 }

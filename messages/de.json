@@ -138,5 +138,11 @@
   "crash.title": "Etwas ist schiefgelaufen",
   "crash.text": "Die Seite konnte nicht angezeigt werden. Versuche es erneut.",
   "crash.retry": "Erneut versuchen",
-  "loading.cancel": "Abbrechen"
+  "loading.cancel": "Abbrechen",
+  "job.read": "Stelle lesen",
+  "job.apply": "Zur Ausschreibung",
+  "job.matches": "Passt: {list}",
+  "results.sort": "Sortieren nach",
+  "sort.match": "Übereinstimmung",
+  "sort.date": "Neueste"
 }

@@ -26,6 +26,6 @@ export async function search(input: Omit<Criteria, "terms">): Promise<SearchResp
       warnings.push({ code: "ai_unavailable", detail: error.reason });
     }
   }
-  const listed = ranked.slice(0, MAX_RESULTS).sort(byScoreThenDirect).map((job) => ({ ...job, description: job.description.slice(0, 600) }));
+  const listed = ranked.slice(0, MAX_RESULTS).sort(byScoreThenDirect).map((job) => ({ ...job, description: job.description.slice(0, 2000) }));
   return { jobs: listed, warnings, links: externalLinks(criteria) };
 }

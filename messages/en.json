@@ -138,5 +138,11 @@
   "crash.title": "Something went wrong",
   "crash.text": "The page could not be shown. Try again.",
   "crash.retry": "Try again",
-  "loading.cancel": "Cancel"
+  "loading.cancel": "Cancel",
+  "job.read": "Read the job",
+  "job.apply": "Go to the posting",
+  "job.matches": "Matches: {list}",
+  "results.sort": "Sort by",
+  "sort.match": "Best match",
+  "sort.date": "Newest"
 }
