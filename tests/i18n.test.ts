@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { catalogs, direction, isLanguage, pickLanguage, validTranslation, type Messages } from "@/lib/i18n";
+import { catalogs, direction, isLanguage, pickLanguage, requestedLanguage, validTranslation, type Messages } from "@/lib/i18n";
 import { sources } from "@/lib/sources";
 
 const chatJson = vi.fn();
@@ -150,5 +150,14 @@ describe("getMessages", () => {
     expect(await getMessages("da", "ip")).toEqual(english);
     expect(chatJson).not.toHaveBeenCalled();
     expect((await getMessages("ja", "ip")).code).toBe("ja");
+  });
+});
+
+describe("requestedLanguage", () => {
+  it("reads the first real language the browser asks for, and Spanish when it says nothing", () => {
+    expect(requestedLanguage("en-US,en;q=0.9,es;q=0.8")).toBe("en");
+    expect(requestedLanguage("*, pt-BR;q=0.9")).toBe("pt");
+    expect(requestedLanguage(null)).toBe("es");
+    expect(requestedLanguage("")).toBe("es");
   });
 });

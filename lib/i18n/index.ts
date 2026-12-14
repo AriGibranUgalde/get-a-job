@@ -69,3 +69,6 @@ export function validTranslation(base: Messages, candidate: unknown): candidate 
 
 export const format = (messages: Messages, key: string, vars: Record<string, string | number> = {}): string =>
   (messages[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) => String(vars[name] ?? match));
+
+export const requestedLanguage = (header: string | null) =>
+  header ? pickLanguage(header.split(",").map((part) => part.split(";")[0].trim())) : "es";

@@ -47,8 +47,8 @@ const bundled = (code: keyof typeof catalogs): Translation => ({ messages: catal
 
 const I18nContext = createContext({ chosen: "es", shown: bundled("es") });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const chosen = useSyncExternalStore(subscribe, current, () => "es");
+export function I18nProvider({ initial, children }: { initial: string; children: ReactNode }) {
+  const chosen = useSyncExternalStore(subscribe, current, () => initial);
   const [remote, setRemote] = useState<Translation | null>(null);
   const shown = isBundled(chosen) ? bundled(chosen) : remote?.code === chosen ? remote : bundled("en");
 

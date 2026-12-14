@@ -1,0 +1,24 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: vars.COOLIFY_SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: ${{ vars.COOLIFY_SITE_URL }}
+    steps:
+      - name: The page answers
+        run: curl --fail --silent --show-error --output /dev/null --max-time 30 --retry 3 --retry-all-errors "$SITE"
+      - name: The API answers
+        run: |
+          status=$(curl --silent --output /dev/null --max-time 30 --retry 3 --write-out '%{http_code}' \
+            --header 'content-type: application/json' --data '{}' "${SITE%/}/api/vacantes")
+          [ "$status" = 400 ] || { echo "::error::/api/vacantes answered $status"; exit 1; }
