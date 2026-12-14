@@ -152,6 +152,7 @@ describe("results", () => {
     await searchManually(driver, found);
 
     expect(await count(driver, "job-card")).toBe(found.jobs.length);
+    expect(await driver.findElements(By.css(".job aside"))).toHaveLength(0);
     expect(await hrefs(driver, '[data-testid="job-card"]')).toEqual(found.jobs.map((job) => job.url));
     expect(await hrefs(driver, '[data-testid="external-links"]')).toEqual(found.links.map((link) => link.url));
     const reason = await driver.findElement(By.css(".why p"));
@@ -450,6 +451,13 @@ describe("narrow screen", () => {
     await open(driver);
     await searchManually(driver, found);
     await expectNoOverflow();
+  });
+});
+
+describe("first response", () => {
+  it.each([["en-US,en;q=0.9", "en"], ["fr", "fr"], ["", "es"]])("arrives in the language asked for by %s", async (header, lang) => {
+    const html = await (await fetch(BASE_URL, { headers: { "accept-language": header } })).text();
+    expect(html).toContain(`<html lang="${lang}"`);
   });
 });
 

@@ -93,6 +93,10 @@ This server does not read `.env.local`: set the variables in the environment whe
 
 The site runs on a server with Coolify. Every change to `main` that passes the tests in GitHub Actions is deployed automatically. Setup and common failures are in [deploy/coolify.md](deploy/coolify.md).
 
+## Monitoring
+
+`.github/workflows/uptime.yml` checks the page and the API twice an hour and fails, which makes GitHub send an email, when either stops answering. GitHub may delay scheduled runs, and disables them after 60 days without activity in the repository. Server errors are logged as one JSON line each (`instrumentation.ts`), without request bodies or query strings.
+
 ## Tests
 
 ```bash

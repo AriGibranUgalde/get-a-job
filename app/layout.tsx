@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { I18nProvider } from "@/components/I18nProvider";
+import { direction, isBundled, requestedLanguage } from "@/lib/i18n";
 import { jsonLd, siteMetadata } from "@/lib/site";
 import "./globals.css";
 
@@ -18,11 +20,14 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const chosen = requestedLanguage((await headers()).get("accept-language"));
+  const shown = isBundled(chosen) ? chosen : "en";
+
   return (
-    <html lang="es" className={`${body.variable} ${display.variable}`}>
+    <html lang={shown} dir={direction(shown)} className={`${body.variable} ${display.variable}`}>
       <body>
-        <I18nProvider>{children}</I18nProvider>
+        <I18nProvider initial={chosen}>{children}</I18nProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </body>
     </html>

@@ -8,7 +8,7 @@ export function JobMatch({ job, open = false }: { job: RankedJob; open?: boolean
   const reason = job.reason && <p dir="auto">{job.reason}</p>;
 
   return (
-    <aside className="match" aria-label={t("match.title")}>
+    <div className="match" role="group" aria-label={t("match.title")}>
       <p className="verdict">
         <span className="hint">{t("match.title")}</span>
         <strong className="score">{t("match.score", { n: job.score! })}</strong>
@@ -24,6 +24,6 @@ export function JobMatch({ job, open = false }: { job: RankedJob; open?: boolean
             {reason}
           </details>
         ))}
-    </aside>
+    </div>
   );
 }
