@@ -119,3 +119,29 @@ dl .wide {
 .over {
   font-weight: var(--weight-bold);
 }
+
+mark {
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.snippet {
+  color: var(--soft);
+}
+
+.matches {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.button.read {
+  align-self: flex-start;
+}
+
+.sheet .description {
+  white-space: pre-line;
+}
+
+.sheet .match {
+  flex: none;
+}

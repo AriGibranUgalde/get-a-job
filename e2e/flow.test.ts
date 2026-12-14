@@ -165,6 +165,34 @@ describe("results", () => {
     expect(JSON.parse(call.body).profile.title).toBe("Backend Developer");
   });
 
+  it("reads a job without leaving the results and marks what matches", async () => {
+    await interceptFetch(driver, found);
+    await click(driver, "manual");
+    await (await find(driver, "profile-title")).sendKeys("Backend Developer");
+    await (await driver.findElement(By.id("years"))).sendKeys("5");
+    await (await driver.findElement(By.id("skills"))).sendKeys("internal");
+    await click(driver, "search");
+
+    expect(await textOf(driver, "matches")).toContain("internal");
+    const url = await driver.getCurrentUrl();
+    await click(driver, "read-job");
+    const sheet = await find(driver, "job-sheet");
+    expect(await sheet.findElement(By.css("mark")).getText()).toBe("internal");
+    expect(await sheet.findElement(By.css("a.button")).getAttribute("href")).toBe(found.jobs[0].url);
+    await click(driver, "job-close");
+    await driver.wait(async () => (await count(driver, "job-sheet")) === 0, 5_000, "sheet stayed");
+    expect(await driver.getCurrentUrl()).toBe(url);
+  });
+
+  it("orders the list by date when asked", async () => {
+    const newer = { ...found.jobs[1], publishedAt: "2026-12-01T00:00:00.000Z" };
+    await searchManually(driver, { ...found, jobs: [found.jobs[0], newer] });
+    await (await driver.findElement(By.css('[data-testid="sort"] option[value="date"]'))).click();
+
+    const first = await driver.findElement(By.css('[data-testid="job-card"] h2 a, [data-testid="job-card"] h3 a'));
+    expect(await first.getAttribute("href")).toBe(newer.url);
+  });
+
   it("keeps external links when there are no jobs", async () => {
     await searchManually(driver, empty);
 

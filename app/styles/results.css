@@ -18,3 +18,16 @@
   padding: 0;
   list-style: none;
 }
+
+.sorting {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.sorting select {
+  min-block-size: var(--target);
+  padding-block: 0.375rem;
+}

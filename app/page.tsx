@@ -222,7 +222,7 @@ export default function Home() {
                     onChange={setDraft}
                     onApply={searchDraft}
                   />
-                  <Results key={found.id} response={found.response} busy={busy} />
+                  <Results key={found.id} response={found.response} skills={found.request.profile.skills} busy={busy} />
                 </div>
               )}
             </div>

@@ -1,26 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
-import { preview } from "@/lib/client/results";
-import type { MessageKey } from "@/lib/i18n";
+import { JobFacts } from "@/components/JobFacts";
+import { JobMatch } from "@/components/JobMatch";
+import { JobSheet } from "@/components/JobSheet";
+import { Marked } from "@/components/Marked";
+import { matchedSkills, snippet } from "@/lib/client/match";
 import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob } from "@/lib/types";
 
-type Props = { job: RankedJob; heading: "h2" | "h3"; note: string };
+type Props = { job: RankedJob; heading: "h2" | "h3"; note: string; skills: string[] };
 
-export function JobCard({ job, heading: Heading, note }: Props) {
-  const { locale, t } = useI18n();
+export function JobCard({ job, heading: Heading, note, skills }: Props) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   const unknown = t("job.unknown");
-  const date = job.publishedAt ? new Date(job.publishedAt) : null;
-  const facts: [MessageKey, string][] = [
-    ["job.location", job.location],
-    ["job.mode", job.mode ? t(`mode.${job.mode}`) : ""],
-    ["job.years", job.minYears === null ? "" : new Intl.NumberFormat(locale).format(job.minYears)],
-    ["job.date", date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : ""],
-    ["job.source", job.via ? t("job.via", { source: job.source, via: job.via }) : job.source],
-  ];
   const rated = job.score !== null;
-  const over = job.overYears && <p className="over">{t("match.overYears")}</p>;
+  const matches = matchedSkills(job, skills);
 
   return (
     <article className="job" data-testid="job-card" tabIndex={-1}>
@@ -40,49 +37,31 @@ export function JobCard({ job, heading: Heading, note }: Props) {
             {job.company}
           </p>
         )}
-        <dl>
-          {facts.filter(([, value]) => value).map(([label, value]) => {
-            const short = preview(value);
-            return (
-              <div key={label} className={short ? "wide" : undefined}>
-                <dt className={label === "job.location" || label === "job.mode" ? "sr-only" : undefined}>{t(label)}</dt>
-                <dd dir="auto">
-                  {short ? (
-                    <details>
-                      <summary>{short}</summary>
-                      {value}
-                    </details>
-                  ) : (
-                    value
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
+        <JobFacts job={job} />
+        {job.description && (
+          <p className="snippet" dir="auto">
+            <Marked text={snippet(job.description)} skills={skills} />
+          </p>
+        )}
+        {matches.length > 0 && (
+          <p className="matches" data-testid="matches">
+            {t("job.matches", { list: matches.join(", ") })}
+          </p>
+        )}
         {!rated && (
           <>
-            {over}
+            {job.overYears && <p className="over">{t("match.overYears")}</p>}
             {note && <p className="hint" data-testid="unscored">{note}</p>}
           </>
         )}
+        {job.description && (
+          <button type="button" className="button quiet small read" data-testid="read-job" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            {t("job.read")}
+          </button>
+        )}
       </div>
-      {rated && (
-        <aside className="match" aria-label={t("match.title")}>
-          <p className="verdict">
-            <span className="hint">{t("match.title")}</span>
-            <strong className="score">{t("match.score", { n: job.score! })}</strong>
-          </p>
-          {over}
-          {(job.reason || job.missing.length > 0) && (
-            <details className="why">
-              <summary>{t("match.details")}</summary>
-              {job.reason && <p dir="auto">{job.reason}</p>}
-              {job.missing.length > 0 && <p>{t("match.missing", { list: job.missing.join(", ") })}</p>}
-            </details>
-          )}
-        </aside>
-      )}
+      {rated && <JobMatch job={job} />}
+      {open && <JobSheet job={job} skills={skills} onClose={() => setOpen(false)} />}
     </article>
   );
 }

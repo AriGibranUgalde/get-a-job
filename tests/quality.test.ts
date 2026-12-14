@@ -4,7 +4,8 @@ const chatJson = vi.fn();
 vi.mock("@/lib/ai/groq", async (original) => ({ ...(await original<object>()), chatJson }));
 
 const { readProfile } = await import("@/lib/ai/profile");
-const { excerpt, scoreJobs } = await import("@/lib/ai/score");
+const { scoreJobs } = await import("@/lib/ai/score");
+const { excerpt } = await import("@/lib/jobs/excerpt");
 const { dedupe, rankLocally } = await import("@/lib/jobs/match");
 
 const profile = { title: "Contadora", relatedTitles: [], yearsExperience: 4, skills: [], languages: [], country: "MX" };

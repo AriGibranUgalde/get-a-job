@@ -138,5 +138,11 @@
   "crash.title": "Qualcosa è andato storto",
   "crash.text": "Impossibile mostrare la pagina. Riprova.",
   "crash.retry": "Riprova",
-  "loading.cancel": "Annulla"
+  "loading.cancel": "Annulla",
+  "job.read": "Leggi l’offerta",
+  "job.apply": "Vai all’annuncio",
+  "job.matches": "Corrisponde: {list}",
+  "results.sort": "Ordina per",
+  "sort.match": "Corrispondenza",
+  "sort.date": "Più recenti"
 }

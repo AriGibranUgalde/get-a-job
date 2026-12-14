@@ -4,20 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { JobCard } from "@/components/JobCard";
 import { resetTime } from "@/lib/client/reset";
+import { sortJobs, type Order } from "@/lib/client/match";
 import { groupJobs, noticeKey, PAGE_SIZE, SCORED_LIMIT } from "@/lib/client/results";
 import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob, SearchResponse } from "@/lib/types";
 
-export function Results({ response, busy }: { response: SearchResponse; busy: boolean }) {
+type Props = { response: SearchResponse; skills: string[]; busy: boolean };
+
+export function Results({ response, skills, busy }: Props) {
   const { locale, t } = useI18n();
   const { jobs, warnings } = response;
   const links = response.links.filter((link) => isWebUrl(link.url));
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [order, setOrder] = useState<Order>("match");
   const root = useRef<HTMLDivElement>(null);
   const revealed = useRef(0);
-  const { rated, unrated } = groupJobs(jobs.slice(0, limit));
+  const shown = sortJobs(jobs, order).slice(0, limit);
+  const { rated, unrated } = groupJobs(shown);
   const aiDown = warnings.some((warning) => warning.code === "ai_unavailable");
-  const grouped = rated.length > 0 && jobs.some((job) => job.score === null);
+  const grouped = order === "match" && rated.length > 0 && jobs.some((job) => job.score === null);
   const note = grouped || aiDown ? "" : t("match.unrated", { n: SCORED_LIMIT });
 
   useEffect(() => {
@@ -38,7 +43,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
     <ul className="jobs">
       {items.map((job) => (
         <li key={job.id}>
-          <JobCard job={job} heading={grouped ? "h3" : "h2"} note={note} />
+          <JobCard job={job} heading={grouped ? "h3" : "h2"} note={note} skills={skills} />
         </li>
       ))}
     </ul>
@@ -51,6 +56,17 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
           {t(noticeKey(warning), { source: warning.detail, time: resetTime(locale) })}
         </p>
       ))}
+      {jobs.length > 1 && (
+        <label className="sorting">
+          <span>{t("results.sort")}</span>
+          <span className="select">
+            <select data-testid="sort" value={order} onChange={(event) => setOrder(event.target.value as Order)}>
+              <option value="match">{t("sort.match")}</option>
+              <option value="date">{t("sort.date")}</option>
+            </select>
+          </span>
+        </label>
+      )}
       {jobs.length === 0 ? (
         <p className="empty">{t("results.empty")}</p>
       ) : grouped ? (
@@ -68,7 +84,7 @@ export function Results({ response, busy }: { response: SearchResponse; busy: bo
           )}
         </>
       ) : (
-        list(jobs.slice(0, limit))
+        list(shown)
       )}
       {jobs.length > limit && (
         <button type="button" className="button quiet" data-testid="show-more" onClick={more}>

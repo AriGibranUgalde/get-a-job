@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chatJson } from "@/lib/ai/groq";
+import { excerpt } from "@/lib/jobs/excerpt";
 import type { Profile, RankedJob, Score } from "@/lib/types";
 
 const MAX_SCORED = 12;
@@ -20,16 +21,6 @@ const system = (locale: string) =>
     `reason: one sentence of at most 200 characters, written in the language with code ${locale}.`,
     `missing: up to 4 requirements that the profile lacks, only requirements written in the job text, empty if none, in the language with code ${locale}.`,
   ].join("\n");
-
-const HEADINGS = [
-  /Requirements|REQUIREMENTS|Requisitos|REQUISITOS|Qualifications|QUALIFICATIONS|Required Skills|What [Ww]e(?:['’]re| [Aa]re) [Ll]ooking [Ff]or/,
-  /Responsibilities|RESPONSIBILITIES|Responsabilidades|RESPONSABILIDADES|What [Yy]ou(?:['’]ll| [Ww]ill) [Dd]o/,
-];
-
-export function excerpt(description: string): string {
-  const start = HEADINGS.map((heading) => description.search(heading)).find((index) => index >= 0) ?? 0;
-  return description.slice(start, start + 600);
-}
 
 export async function scoreJobs(profile: Profile, jobs: RankedJob[], locale: string): Promise<Score[]> {
   const sent = jobs.slice(0, MAX_SCORED).map(({ id, title, company, description }) => ({

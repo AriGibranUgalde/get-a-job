@@ -70,3 +70,21 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.sheet.drawer {
+  inline-size: min(36rem, 100%);
+  max-inline-size: none;
+  block-size: 100%;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin-block: 0;
+  margin-inline: auto 0;
+  border-block: 0;
+  border-inline-end: 0;
+  border-radius: 0;
+}
+
+.drawer .sheet-top {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
