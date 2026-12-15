@@ -24,3 +24,14 @@
   align-items: center;
   min-block-size: var(--target);
 }
+
+.problem-icon .icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin: 0;
+  color: var(--pen);
+}
+
+.empty .icon {
+  color: var(--soft);
+}

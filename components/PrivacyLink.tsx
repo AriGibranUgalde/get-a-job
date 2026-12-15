@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Brand } from "@/components/Brand";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivacyText } from "@/components/Privacy";
 
@@ -49,8 +48,8 @@ export function PrivacyLink({ original = false, testId, disabled = false, classN
             onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
           >
             <div className="sheet-body">
-              <div className="sheet-top">
-                <Brand onLeave={() => dialog.current?.close()} />
+              <div className="grab" aria-hidden="true" />
+              <div className="sheet-close">
                 <button
                   ref={closer}
                   type="button"

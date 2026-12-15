@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/components/I18nProvider";
+import { Icon } from "@/components/Icon";
 import { JobFacts } from "@/components/JobFacts";
 import { JobMatch } from "@/components/JobMatch";
 import { Marked } from "@/components/Marked";
@@ -28,10 +29,8 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
     >
       <div className="sheet-body">
-        <div className="sheet-top">
-          <h2 id={title} dir="auto">
-            {job.title || t("job.unknown")}
-          </h2>
+        <div className="grab" aria-hidden="true" />
+        <div className="sheet-close">
           <button
             type="button"
             className="icon-button"
@@ -45,6 +44,9 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
             </svg>
           </button>
         </div>
+        <h2 id={title} className="sheet-title" dir="auto">
+          {job.title || t("job.unknown")}
+        </h2>
         {job.company && (
           <p className="company" dir="auto">
             {job.company}
@@ -58,6 +60,7 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
         {isWebUrl(job.url) && (
           <a className="button" href={job.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")}>
             {t("job.apply")}
+            <Icon name="external" />
           </a>
         )}
       </div>

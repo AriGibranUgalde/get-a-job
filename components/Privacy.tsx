@@ -2,21 +2,23 @@
 
 import type { ReactNode } from "react";
 import { Bar } from "@/components/Bar";
+import { Icon, type IconName } from "@/components/Icon";
 import { useI18n } from "@/components/I18nProvider";
 import { MachineNotice } from "@/components/MachineNotice";
 import { Signature } from "@/components/Signature";
 import { CONTACT } from "@/lib/client/contact";
 import { catalogs, format, type MessageKey } from "@/lib/i18n";
 
-const SECTIONS: [MessageKey, MessageKey[]][] = [
-  ["privacy.cvTitle", ["privacy.pdf", "privacy.redaction"]],
-  ["privacy.aiTitle", ["privacy.aiIntro", "privacy.aiCv", "privacy.aiProfile", "privacy.aiTerm"]],
-  ["privacy.storedTitle", ["privacy.notStored", "privacy.terms", "privacy.counters", "privacy.memory", "privacy.interface"]],
+const SECTIONS: [MessageKey, MessageKey[], IconName][] = [
+  ["privacy.cvTitle", ["privacy.pdf", "privacy.redaction"], "file"],
+  ["privacy.aiTitle", ["privacy.aiIntro", "privacy.aiCv", "privacy.aiProfile", "privacy.aiTerm"], "sparkles"],
+  ["privacy.storedTitle", ["privacy.notStored", "privacy.terms", "privacy.counters", "privacy.memory", "privacy.interface"], "server"],
   [
     "privacy.sourcesTitle",
     ["privacy.sourcesIntro", "privacy.sourcesPlace", "privacy.sourcesTitleOnly", "privacy.sourcesNone", "privacy.sourcesLinks"],
+    "globe",
   ],
-  ["privacy.browserTitle", ["privacy.session", "privacy.language", "privacy.cookies"]],
+  ["privacy.browserTitle", ["privacy.session", "privacy.language", "privacy.cookies"], "browser"],
 ];
 
 function useText(original: boolean) {
@@ -39,16 +41,22 @@ export function PrivacyText({ original, level, titleId, originalLink, back }: Pr
       </div>
       <p className="lead">{text("privacy.intro")}</p>
       {!original && <MachineNotice link={originalLink} />}
-      {SECTIONS.map(([title, paragraphs]) => (
+      {SECTIONS.map(([title, paragraphs, icon]) => (
         <section key={title}>
-          <Subtitle>{text(title)}</Subtitle>
+          <Subtitle>
+            <Icon name={icon} />
+            {text(title)}
+          </Subtitle>
           {paragraphs.map((key) => (
             <p key={key}>{text(key)}</p>
           ))}
         </section>
       ))}
       <section>
-        <Subtitle>{text("privacy.contactTitle")}</Subtitle>
+        <Subtitle>
+          <Icon name="mail" />
+          {text("privacy.contactTitle")}
+        </Subtitle>
         <p>{text("privacy.contactWho")}</p>
         <p dir="ltr">
           {CONTACT.name}, <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { Icon } from "@/components/Icon";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft, SearchRequest } from "@/lib/client/profile";
 import { resetTime } from "@/lib/client/reset";
@@ -44,7 +45,10 @@ export function Filters({ draft, applied, busy, problem, announcement, onChange,
         aria-controls="filters-form"
         onClick={() => setOpen(!open)}
       >
-        <strong>{t("filters.title")}</strong>
+        <strong>
+          <Icon name="sliders" />
+          {t("filters.title")}
+        </strong>
         <span dir="auto">{summary}</span>
       </button>
       <form id="filters-form" className="stack" onSubmit={submit} aria-busy={busy}>
@@ -53,8 +57,14 @@ export function Filters({ draft, applied, busy, problem, announcement, onChange,
         <p className="hint">{t("filters.quota")} {t("profile.notice")}</p>
       </form>
       <div className="filters-foot">
-        {problem && <p className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
-        <button className="button" form="filters-form" data-testid="apply-filters" aria-disabled={busy}>{t("filters.apply")}</button>
+        {problem && <p className="notice" data-testid="notice" role="alert">
+            <Icon name="info" />
+            {t(problem, { time: resetTime(locale) })}
+          </p>}
+        <button className="button" form="filters-form" data-testid="apply-filters" aria-disabled={busy}>
+          <Icon name="search" />
+          {t("filters.apply")}
+        </button>
       </div>
       <p className="sr-only" role="status">{announcement}</p>
     </section>

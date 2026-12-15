@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { Icon } from "@/components/Icon";
 import { JobCard } from "@/components/JobCard";
 import { resetTime } from "@/lib/client/reset";
 import { sortJobs, type Order } from "@/lib/client/match";
@@ -53,12 +54,16 @@ export function Results({ response, skills, busy }: Props) {
     <div ref={root} className="results stack" aria-busy={busy}>
       {warnings.map((warning) => (
         <p key={`${warning.code}:${warning.detail}`} className="notice" data-testid="notice" role="status">
+          <Icon name={warning.code === "ai_unavailable" ? "sparkles" : "alert"} />
           {t(noticeKey(warning), { source: warning.detail, time: resetTime(locale) })}
         </p>
       ))}
       {jobs.length > 1 && (
         <label className="sorting">
-          <span>{t("results.sort")}</span>
+          <span>
+            <Icon name="sort" />
+            {t("results.sort")}
+          </span>
           <span className="select">
             <select data-testid="sort" value={order} onChange={(event) => setOrder(event.target.value as Order)}>
               <option value="match">{t("sort.match")}</option>
@@ -68,7 +73,10 @@ export function Results({ response, skills, busy }: Props) {
         </label>
       )}
       {jobs.length === 0 ? (
-        <p className="empty">{t("results.empty")}</p>
+        <p className="empty">
+          <Icon name="search" />
+          {t("results.empty")}
+        </p>
       ) : grouped ? (
         <>
           <section className="group-jobs" data-testid="rated">
@@ -88,6 +96,7 @@ export function Results({ response, skills, busy }: Props) {
       )}
       {jobs.length > limit && (
         <button type="button" className="button quiet" data-testid="show-more" onClick={more}>
+          <Icon name="down" />
           {t("results.more", { n: jobs.length - limit })}
         </button>
       )}

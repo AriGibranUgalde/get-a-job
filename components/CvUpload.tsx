@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { CvPreview } from "@/components/CvPreview";
+import { Icon } from "@/components/Icon";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { validateCvFile } from "@/lib/cv/pdf";
@@ -28,6 +29,9 @@ export function CvUpload({ busy, file, consent, onFile, onConsent, onAnalyze, on
   return (
     <form className="stack" onSubmit={submit} aria-busy={busy}>
       <div className="drop" data-over={over || undefined}>
+        <span className="drop-icon">
+          <Icon name="upload" />
+        </span>
         <input
           id="cv"
           data-testid="cv-input"
@@ -72,8 +76,14 @@ export function CvUpload({ busy, file, consent, onFile, onConsent, onAnalyze, on
           <span>{t("cv.consent")}</span>
         </label>
         <div className="actions paired">
-          <button className="button" data-testid="analyze" disabled={busy}>{t("cv.submit")}</button>
-          <button className="button quiet" data-testid="manual" type="button" disabled={busy} onClick={onManual}>{t("cv.manual")}</button>
+          <button className="button" data-testid="analyze" disabled={busy}>
+            <Icon name="sparkles" />
+            {t("cv.submit")}
+          </button>
+          <button className="button quiet" data-testid="manual" type="button" disabled={busy} onClick={onManual}>
+            <Icon name="pencil" />
+            {t("cv.manual")}
+          </button>
         </div>
       </div>
     </form>

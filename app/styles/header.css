@@ -89,11 +89,6 @@
   cursor: pointer;
 }
 
-.steps button::before {
-  content: counter(step);
-  font-variant-numeric: tabular-nums;
-}
-
 .steps button[aria-current] {
   border-block-end-color: var(--ink);
   color: var(--ink);

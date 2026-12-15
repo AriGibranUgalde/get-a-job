@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { Icon } from "@/components/Icon";
 import { JobFacts } from "@/components/JobFacts";
 import { JobMatch } from "@/components/JobMatch";
 import { JobSheet } from "@/components/JobSheet";
@@ -45,6 +46,7 @@ export function JobCard({ job, heading: Heading, note, skills }: Props) {
         )}
         {matches.length > 0 && (
           <p className="matches" data-testid="matches">
+            <Icon name="matched" />
             {t("job.matches", { list: matches.join(", ") })}
           </p>
         )}
@@ -56,6 +58,7 @@ export function JobCard({ job, heading: Heading, note, skills }: Props) {
         )}
         {job.description && (
           <button type="button" className="button quiet small read" data-testid="read-job" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <Icon name="eye" />
             {t("job.read")}
           </button>
         )}

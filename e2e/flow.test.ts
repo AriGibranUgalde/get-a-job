@@ -57,6 +57,13 @@ describe("home page", () => {
     expect(await driver.findElements(By.css(".steps li"))).toHaveLength(3);
   });
 
+  it("paints the intro column in the pen blue with white text", async () => {
+    const style = await driver.executeScript<{ background: string; color: string }>(
+      "const s = getComputedStyle(document.querySelector('.view-cv .intro')); return { background: s.backgroundColor, color: s.color }",
+    );
+    expect(style).toEqual({ background: "rgb(27, 58, 158)", color: "rgb(255, 255, 255)" });
+  });
+
   it("keeps the chosen file and the consent after visiting the profile", async () => {
     await interceptFetch(driver);
     await choose(pdf);
@@ -178,7 +185,7 @@ describe("results", () => {
     const url = await driver.getCurrentUrl();
     await click(driver, "read-job");
     const sheet = await find(driver, "job-sheet");
-    expect(await sheet.findElement(By.css("mark")).getText()).toBe("internal");
+    await driver.wait(async () => (await sheet.findElement(By.css("mark")).getText()) === "internal", 5_000, "marked skill not visible");
     expect(await sheet.findElement(By.css("a.button")).getAttribute("href")).toBe(found.jobs[0].url);
     await click(driver, "job-close");
     await driver.wait(async () => (await count(driver, "job-sheet")) === 0, 5_000, "sheet stayed");
@@ -287,12 +294,27 @@ describe("privacy and brand", () => {
     expect(await hrefs(driver, "footer")).toContain("/privacidad");
   });
 
-  it("closes privacy when the brand inside it is used", async () => {
-    await click(driver, "manual");
+  it("blurs the page behind the privacy window and lets the window itself be glass", async () => {
     await click(driver, "privacy-link");
-    await driver.findElement(By.css('dialog [data-testid="brand"]')).click();
-    await view(driver, "cv");
+    const dialog = await find(driver, "privacy-dialog");
+    const blur = await driver.executeScript<{ backdrop: string; panel: string }>(
+      `const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]);
+       const backdrop = rules.find((rule) => rule.selectorText === ".sheet::backdrop");
+       return { backdrop: backdrop ? backdrop.style.getPropertyValue("backdrop-filter") || backdrop.style.getPropertyValue("-webkit-backdrop-filter") : "", panel: getComputedStyle(arguments[0]).backdropFilter }`,
+      dialog,
+    );
+    expect(blur.backdrop).toContain("blur");
+    expect(blur.panel).toContain("blur");
+  });
 
+  it("closes privacy with the close button and by tapping outside", async () => {
+    await click(driver, "privacy-link");
+    await click(driver, "privacy-close");
+    await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
+
+    await click(driver, "privacy-link");
+    const dialog = await find(driver, "privacy-dialog");
+    await driver.executeScript("arguments[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))", dialog);
     await driver.wait(async () => (await count(driver, "privacy-dialog")) === 0, 5_000, "dialog stayed");
   });
 
@@ -306,7 +328,7 @@ describe("privacy and brand", () => {
   });
 
   it("signs the main page and the privacy page", async () => {
-    const mail = "mailto:gibran.ugalde@icloud.com";
+    const mail = "mailto:gibran.ugalde@giblabs.dev";
     expect(await hrefs(driver, "footer")).toContain(mail);
     await driver.get(`${BASE_URL}/privacidad`);
     expect(await hrefs(driver, "footer")).toContain(mail);
@@ -398,6 +420,19 @@ describe("profile fields", () => {
 
   const type = (id: string, ...keys: string[]) => driver.findElement(By.id(id)).sendKeys(...keys);
 
+  it("keeps a chosen work mode readable while the pointer is over it", async () => {
+    await click(driver, "manual");
+    const chip = await driver.findElement(By.css(".chip"));
+    await chip.click();
+    await driver.actions().move({ origin: chip }).perform();
+    const style = await driver.executeScript<{ background: string; color: string }>(
+      "const s = getComputedStyle(arguments[0]); return { background: s.backgroundColor, color: s.color }",
+      chip,
+    );
+    expect(style.background).toBe("rgb(27, 58, 158)");
+    expect(style.color).toBe("rgb(255, 255, 255)");
+  });
+
   it("sends the picked state and each language once", async () => {
     await interceptFetch(driver, found);
     await click(driver, "manual");
@@ -440,6 +475,20 @@ describe("narrow screen", () => {
     expect(size.content).toBeLessThanOrEqual(size.viewport);
   };
 
+  it("opens privacy as a bottom sheet", async () => {
+    await open(driver);
+    await click(driver, "privacy-link");
+    const dialog = await find(driver, "privacy-dialog");
+    const reach = () =>
+      driver.executeScript<{ bottom: number; width: number }>(
+        "const r = arguments[0].getBoundingClientRect(); return { bottom: Math.round(r.bottom), width: Math.round(r.width) }",
+        dialog,
+      );
+    await driver.wait(async () => Math.abs((await reach()).bottom - 812) <= 2, 5_000, "privacy did not settle at the bottom");
+    expect((await reach()).width).toBe(375);
+    await click(driver, "privacy-close");
+  });
+
   it("has no horizontal overflow at 375px on any step", async () => {
     await land(driver);
     await expectNoOverflow();
@@ -451,6 +500,23 @@ describe("narrow screen", () => {
     await open(driver);
     await searchManually(driver, found);
     await expectNoOverflow();
+  });
+});
+
+describe("every screen width", () => {
+  afterAll(() => driver.sendDevToolsCommand("Emulation.clearDeviceMetricsOverride", {}));
+
+  it.each([320, 360, 414, 600, 768, 1024, 1280, 1440, 1920, 2560])("fits %ipx wide on every step", async (width) => {
+    await driver.sendDevToolsCommand("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    const overflow = () =>
+      driver.executeScript<number>("return document.documentElement.scrollWidth - document.documentElement.clientWidth");
+    await land(driver);
+    expect(await overflow(), `${width} home`).toBeLessThanOrEqual(0);
+    await searchManually(driver, found);
+    expect(await overflow(), `${width} results`).toBeLessThanOrEqual(0);
+    await driver.navigate().back();
+    await view(driver, "profile");
+    expect(await overflow(), `${width} profile`).toBeLessThanOrEqual(0);
   });
 });
 
