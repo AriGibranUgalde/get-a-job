@@ -64,6 +64,21 @@ describe("home page", () => {
     expect(style).toEqual({ background: "rgb(27, 58, 158)", color: "rgb(255, 255, 255)" });
   });
 
+  it("draws the main button as a filled capsule and the secondary one as glass", async () => {
+    const style = (id: string) =>
+      driver.executeScript<{ radius: number; height: number; blur: string; shadow: string }>(
+        `const e = document.querySelector('[data-testid="' + arguments[0] + '"]'); const s = getComputedStyle(e);
+         return { radius: parseFloat(s.borderTopLeftRadius), height: e.getBoundingClientRect().height, blur: s.backdropFilter, shadow: s.boxShadow }`,
+        id,
+      );
+    const main = await style("analyze");
+    expect(main.radius).toBeGreaterThanOrEqual(main.height / 2);
+    expect(main.shadow).not.toBe("none");
+    const side = await style("manual");
+    expect(side.radius).toBeGreaterThanOrEqual(side.height / 2);
+    expect(side.blur).toContain("blur");
+  });
+
   it("keeps the chosen file and the consent after visiting the profile", async () => {
     await interceptFetch(driver);
     await choose(pdf);
