@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { Icon } from "@/components/Icon";
 import { LanguageChips } from "@/components/LanguageChips";
 import { PlaceFields, RoleFields } from "@/components/SearchFields";
 import type { Draft } from "@/lib/client/profile";
@@ -59,7 +60,10 @@ export function ProfileForm({ draft, busy, onChange, onSearch }: Props) {
       </fieldset>
       <div className="step-foot">
         <p className="hint">{t("profile.notice")}</p>
-        <button className="button" data-testid="search" disabled={busy}>{t("profile.submit")}</button>
+        <button className="button" data-testid="search" disabled={busy}>
+          <Icon name="search" />
+          {t("profile.submit")}
+        </button>
       </div>
     </form>
   );

@@ -26,10 +26,6 @@
   cursor: pointer;
 }
 
-.listbox li:hover {
-  background: var(--tint);
-}
-
 .listbox li[aria-selected="true"] {
   background: var(--pen);
   color: var(--on-pen);
@@ -141,11 +137,17 @@
   cursor: pointer;
 }
 
-.icon-button:hover {
-  background: var(--tint);
-}
-
 .icon-button svg {
   inline-size: 1.5rem;
   block-size: 1.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .listbox li:hover:not([aria-selected="true"]) {
+    background: var(--tint);
+  }
+
+  .icon-button:hover {
+    background: var(--tint);
+  }
 }

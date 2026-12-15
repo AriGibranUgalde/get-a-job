@@ -7,11 +7,19 @@
   --rule: light-dark(#e2e6ef, #262f45);
   --pen: light-dark(#1b3a9e, #a3bcff);
   --on-pen: light-dark(#ffffff, #0f1420);
-  --marker: #ffd94a;
-  --on-marker: #14213d;
+  --marker: #1b3a9e;
+  --on-marker: #ffffff;
+  --mark-bg: light-dark(#dbe6ff, #2b3d78);
+  --mark-ink: light-dark(#14213d, #eef2ff);
   --tint: light-dark(#f4f6fa, #181f30);
   --note: light-dark(#fff8d9, #29271c);
+  --glass: light-dark(rgb(255 255 255 / 0.72), rgb(24 31 48 / 0.7));
+  --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
+  --scrim: rgb(10 14 28 / 0.42);
+  --blur: blur(22px) saturate(180%);
   --radius: 0.5rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
   --radius-sm: 0.25rem;
   --radius-pill: 2rem;
   --target: 2.75rem;
@@ -32,4 +40,17 @@
   --weight-bold: 700;
   --leading-tight: 1.25;
   --leading-body: 1.5;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass: var(--ground);
+    --blur: none;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass: var(--ground);
+  }
 }

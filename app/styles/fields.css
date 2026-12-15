@@ -106,6 +106,11 @@ textarea {
   }
 }
 
+.language {
+  flex: 0 1 11rem;
+  min-inline-size: 0;
+}
+
 .language .select select {
   max-inline-size: 13rem;
   min-block-size: var(--target);
@@ -154,10 +159,6 @@ textarea {
   cursor: pointer;
 }
 
-.chip:hover {
-  background: var(--tint);
-}
-
 .chip:has(:checked) {
   border-color: var(--pen);
   background: var(--pen);
@@ -194,4 +195,36 @@ textarea {
   .chip::before {
     display: none;
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not(:has(:checked)) {
+    background: var(--tint);
+  }
+}
+
+.chip .icon,
+dl .icon,
+.steps .icon {
+  margin: 0;
+}
+
+.chip .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.language .select .icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.875rem;
+  z-index: 1;
+  margin: 0;
+  color: var(--soft);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.language .select select {
+  padding-inline-start: 2.5rem;
 }

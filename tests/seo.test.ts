@@ -58,7 +58,7 @@ describe("metadata", () => {
       isAccessibleForFree: true,
       author: { "@type": "Person", name: CONTACT.name },
     });
-    expect(JSON.stringify(jsonLd)).not.toContain("@icloud");
+    expect(JSON.stringify(jsonLd)).not.toContain("@giblabs");
   });
 });
 

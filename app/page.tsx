@@ -5,6 +5,7 @@ import { Bar } from "@/components/Bar";
 import { HomeContext } from "@/components/Brand";
 import { CvUpload } from "@/components/CvUpload";
 import { Filters } from "@/components/Filters";
+import { Icon, type IconName } from "@/components/Icon";
 import { useI18n } from "@/components/I18nProvider";
 import { Loading } from "@/components/Loading";
 import { MachineNotice } from "@/components/MachineNotice";
@@ -21,6 +22,8 @@ import { loadSession, saveSession, type Found } from "@/lib/client/session";
 import { CV_ERRORS } from "@/lib/cv/pdf";
 import type { MessageKey } from "@/lib/i18n";
 import type { SearchResponse } from "@/lib/types";
+
+const STEP_ICONS: Record<Step, IconName> = { cv: "file", profile: "user", results: "briefcase" };
 
 export default function Home() {
   const { locale, t } = useI18n();
@@ -160,6 +163,7 @@ export default function Home() {
                     disabled={busy || !reachable[name]}
                     onClick={() => go(name)}
                   >
+                    <Icon name={STEP_ICONS[name]} />
                     {t(`steps.${name}`)}
                   </button>
                 </li>
@@ -190,14 +194,21 @@ export default function Home() {
               {step === "results" && found && (
                 <div className="actions paired">
                   <button className="button" type="button" data-testid="refresh" disabled={busy} onClick={() => search(found.request, true)}>
+                    <Icon name="refresh" />
                     {t("results.refresh")}
                   </button>
-                  <button className="button quiet" type="button" disabled={busy} onClick={() => go("profile")}>{t("results.editProfile")}</button>
+                  <button className="button quiet" type="button" disabled={busy} onClick={() => go("profile")}>
+                    <Icon name="pencil" />
+                    {t("results.editProfile")}
+                  </button>
                 </div>
               )}
             </div>
             <div className="content stack">
-              {problem && step !== "results" && <p ref={notice} className="notice" data-testid="notice" role="alert">{t(problem, { time: resetTime(locale) })}</p>}
+              {problem && step !== "results" && <p ref={notice} className="notice" data-testid="notice" role="alert">
+                  <Icon name="info" />
+                  {t(problem, { time: resetTime(locale) })}
+                </p>}
               {step === "cv" && <CvUpload
                   busy={busy}
                   file={file}
@@ -228,7 +239,10 @@ export default function Home() {
             </div>
           </div>
         <footer className="site-foot">
-          <PrivacyLink testId="privacy-link">{t("privacy.link")}</PrivacyLink>
+          <PrivacyLink testId="privacy-link">
+            <Icon name="lock" />
+            {t("privacy.link")}
+          </PrivacyLink>
           <MachineNotice link={<PrivacyLink original>{t("privacy.original")}</PrivacyLink>} />
           <Signature />
         </footer>

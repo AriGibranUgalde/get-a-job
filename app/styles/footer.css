@@ -42,3 +42,8 @@ main > :nth-last-child(2) {
     text-align: center;
   }
 }
+
+.site-foot > a .icon,
+.signature a .icon {
+  color: var(--soft);
+}

@@ -2,12 +2,16 @@
 
 import { useMemo } from "react";
 import { Combobox } from "@/components/Combobox";
+import { Icon, type IconName } from "@/components/Icon";
 import { useI18n } from "@/components/I18nProvider";
 import { countryOptions } from "@/lib/client/countries";
 import { regionOptions, suggest } from "@/lib/client/places";
 import { browserCountry, WORK_MODES, type Draft } from "@/lib/client/profile";
+import type { WorkMode } from "@/lib/types";
 
 type Props = { draft: Draft; onChange: (draft: Draft) => void };
+
+const MODE_ICONS: Record<WorkMode, IconName> = { remote: "home", hybrid: "swap", onsite: "building" };
 
 export function RoleFields({ draft, onChange, testId }: Props & { testId?: string }) {
   const { t } = useI18n();
@@ -70,6 +74,7 @@ export function PlaceFields({ draft, onChange }: Props) {
                   set({ modes: event.target.checked ? [...draft.modes, mode] : draft.modes.filter((item) => item !== mode) })
                 }
               />
+              <Icon name={MODE_ICONS[mode]} />
               <span>{t(`mode.${mode}`)}</span>
             </label>
           ))}

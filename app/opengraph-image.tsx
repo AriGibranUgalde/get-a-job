@@ -32,7 +32,7 @@ export default async function Image() {
           {es["cv.title"]}
         </div>
         <div style={{ display: "flex" }}>
-          <div style={{ display: "flex", padding: "12px 20px", background: "#ffd94a", fontSize: 36 }}>
+          <div style={{ display: "flex", padding: "12px 20px", background: "#1b3a9e", color: "#ffffff", fontSize: 36 }}>
             Gratis, para cualquier carrera, sobre todo en México
           </div>
         </div>

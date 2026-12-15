@@ -111,7 +111,8 @@ a[aria-disabled="true"] {
     padding-block: var(--space-2);
   }
 
-  .view-cv .how :is(li::before, p) {
+  .view-cv .how li::before,
+  .view-cv .how p {
     color: var(--on-marker);
   }
 

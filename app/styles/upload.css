@@ -85,3 +85,18 @@
   color: var(--soft);
   font-size: var(--text-sm);
 }
+
+@media (hover: hover) and (pointer: fine) {
+
+}
+
+.drop-icon .icon {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: 0;
+  color: var(--pen);
+}
+
+.drop:has(.preview[data-ready]) .drop-icon {
+  display: none;
+}
