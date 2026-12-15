@@ -169,3 +169,13 @@ dl .icon {
 .match p:not(.verdict) .icon {
   margin: 0.15em 0 0;
 }
+
+.sheet .description {
+  display: grid;
+  gap: var(--space-2);
+  line-height: 1.6;
+}
+
+.sheet .description p {
+  max-inline-size: 66ch;
+}

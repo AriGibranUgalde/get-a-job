@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlight, matchedSkills, snippet, sortJobs } from "@/lib/client/match";
+import { highlight, matchedSkills, paragraphs, snippet, sortJobs } from "@/lib/client/match";
 import type { RankedJob } from "@/lib/types";
 
 const marked = (text: string, skills: string[]) => highlight(text, skills).filter((part) => part.hit).map((part) => part.text);
@@ -46,5 +46,22 @@ describe("sortJobs", () => {
     expect(sortJobs(jobs, "match").map(({ id }) => id)).toEqual(["a", "b", "c"]);
     expect(sortJobs(jobs, "date").map(({ id }) => id)).toEqual(["c", "b", "a"]);
     expect(jobs.map(({ id }) => id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("paragraphs", () => {
+  const sentence = "Buscamos a una persona con experiencia en SQL y en React.";
+
+  it("keeps short text whole and groups long text by sentences", () => {
+    expect(paragraphs("Corto. Muy corto.")).toEqual(["Corto. Muy corto."]);
+    const parts = paragraphs(Array(20).fill(sentence).join(" "));
+    expect(parts.length).toBeGreaterThan(2);
+    expect(parts.every((part) => part.length <= 420 && part.endsWith("React."))).toBe(true);
+    expect(parts.join(" ")).toBe(Array(20).fill(sentence).join(" "));
+  });
+
+  it("does not cut inside a sentence without a full stop", () => {
+    const text = "palabra ".repeat(200).trim();
+    expect(paragraphs(text)).toEqual([text]);
   });
 });

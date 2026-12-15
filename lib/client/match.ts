@@ -56,3 +56,19 @@ export function snippet(description: string): string {
 
 export const sortJobs = (jobs: RankedJob[], order: Order) =>
   order === "match" ? jobs : [...jobs].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+
+const PARAGRAPH = 380;
+
+export function paragraphs(text: string): string[] {
+  const parts: string[] = [];
+  let current = "";
+  for (const sentence of text.split(/(?<=[.!?])\s+(?=[\p{Lu}\d¡¿"“(])/u)) {
+    if (current && current.length + sentence.length + 1 > PARAGRAPH) {
+      parts.push(current);
+      current = sentence;
+    } else {
+      current = current ? `${current} ${sentence}` : sentence;
+    }
+  }
+  return current ? [...parts, current] : parts;
+}

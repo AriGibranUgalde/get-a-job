@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { JobFacts } from "@/components/JobFacts";
 import { JobMatch } from "@/components/JobMatch";
 import { Marked } from "@/components/Marked";
+import { paragraphs } from "@/lib/client/match";
 import { isWebUrl } from "@/lib/jobs/normalize";
 import type { RankedJob } from "@/lib/types";
 
@@ -17,6 +18,7 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>(".sheet-title")?.focus();
   }, []);
 
   return createPortal(
@@ -44,7 +46,7 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
             </svg>
           </button>
         </div>
-        <h2 id={title} className="sheet-title" dir="auto">
+        <h2 id={title} className="sheet-title" tabIndex={-1} dir="auto">
           {job.title || t("job.unknown")}
         </h2>
         {job.company && (
@@ -52,16 +54,26 @@ export function JobSheet({ job, skills, onClose }: { job: RankedJob; skills: str
             {job.company}
           </p>
         )}
-        <JobFacts job={job} />
-        {job.score !== null && <JobMatch job={job} open />}
-        <p className="description" dir="auto">
-          <Marked text={job.description} skills={skills} />
-        </p>
+        <div className="detail-grid">
+          <div className="detail-side">
+            <JobFacts job={job} />
+            {job.score !== null && <JobMatch job={job} open />}
+          </div>
+          <div className="description" dir="auto">
+            {paragraphs(job.description).map((part, index) => (
+              <p key={index}>
+                <Marked text={part} skills={skills} />
+              </p>
+            ))}
+          </div>
+        </div>
         {isWebUrl(job.url) && (
-          <a className="button" href={job.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")}>
-            {t("job.apply")}
-            <Icon name="external" />
-          </a>
+          <div className="sheet-actions">
+            <a className="button" href={job.url} target="_blank" rel="noopener noreferrer" title={t("job.newTab")}>
+              {t("job.apply")}
+              <Icon name="external" />
+            </a>
+          </div>
         )}
       </div>
     </dialog>,

@@ -192,6 +192,37 @@ describe("results", () => {
     expect(await driver.getCurrentUrl()).toBe(url);
   });
 
+  it("reads a long job in paragraphs, with the apply button in reach and no focus ring on open", async () => {
+    const long = Array(40).fill("We are hiring an engineer to build and maintain internal services.").join(" ");
+    await searchManually(driver, { ...found, jobs: [{ ...found.jobs[0], description: long }] });
+    await click(driver, "read-job");
+    const panel = await find(driver, "job-sheet");
+    expect(await driver.executeScript<string>("return document.activeElement.tagName")).toBe("H2");
+    expect((await panel.findElements(By.css(".description p"))).length).toBeGreaterThan(2);
+    const apply = await panel.findElement(By.css("a.button"));
+    const rect = await driver.executeScript<{ top: number; bottom: number; height: number }>(
+      "const r = arguments[0].getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: innerHeight }",
+      apply,
+    );
+    expect(rect.top).toBeGreaterThanOrEqual(0);
+    expect(rect.bottom).toBeLessThanOrEqual(rect.height);
+
+    const measure = () =>
+      driver.executeScript<{ left: number; right: number; top: number; bottom: number; width: number; vw: number; vh: number }>(
+        "const r = arguments[0].getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, vw: innerWidth, vh: innerHeight }",
+        panel,
+      );
+    await driver.wait(
+      async () => {
+        const frame = await measure();
+        return Math.abs(frame.left - (frame.vw - frame.right)) <= 2 && Math.abs(frame.top - (frame.vh - frame.bottom)) <= 2;
+      },
+      5_000,
+      "the job window is not centred",
+    );
+    expect((await measure()).width).toBeGreaterThanOrEqual(800);
+  });
+
   it("orders the list by date when asked", async () => {
     const newer = { ...found.jobs[1], publishedAt: "2026-12-01T00:00:00.000Z" };
     await searchManually(driver, { ...found, jobs: [found.jobs[0], newer] });
@@ -474,6 +505,21 @@ describe("narrow screen", () => {
     expect(size.viewport).toBe(375);
     expect(size.content).toBeLessThanOrEqual(size.viewport);
   };
+
+  it("opens a job as a bottom sheet", async () => {
+    await open(driver);
+    await searchManually(driver, found);
+    await click(driver, "read-job");
+    const sheet = await find(driver, "job-sheet");
+    const reach = () =>
+      driver.executeScript<{ bottom: number; width: number }>(
+        "const r = arguments[0].getBoundingClientRect(); return { bottom: Math.round(r.bottom), width: Math.round(r.width) }",
+        sheet,
+      );
+    await driver.wait(async () => Math.abs((await reach()).bottom - 812) <= 2, 5_000, "job sheet did not settle at the bottom");
+    expect((await reach()).width).toBe(375);
+    await click(driver, "job-close");
+  });
 
   it("opens privacy as a bottom sheet", async () => {
     await open(driver);

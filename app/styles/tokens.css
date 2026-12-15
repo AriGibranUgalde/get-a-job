@@ -14,6 +14,7 @@
   --tint: light-dark(#f4f6fa, #181f30);
   --note: light-dark(#fff8d9, #29271c);
   --glass: light-dark(rgb(255 255 255 / 0.72), rgb(24 31 48 / 0.7));
+  --glass-panel: light-dark(rgb(255 255 255 / 0.9), rgb(24 31 48 / 0.88));
   --glass-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
   --scrim: rgb(10 14 28 / 0.42);
   --blur: blur(22px) saturate(180%);
@@ -45,6 +46,7 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --glass: var(--ground);
+    --glass-panel: var(--ground);
     --blur: none;
   }
 }
@@ -52,5 +54,6 @@
 @supports not (backdrop-filter: blur(1px)) {
   :root {
     --glass: var(--ground);
+    --glass-panel: var(--ground);
   }
 }
