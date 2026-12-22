@@ -42,24 +42,29 @@ jobs:
         if: failure()
         run: cat server.log || true
 
-  deploy-coolify:
+  deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     concurrency:
-      group: coolify
+      group: vm-deploy-get-a-job
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Publicar en Coolify
+      - name: Construir imagen
+        run: docker build -t get-a-jobatest .
+      - name: Enviar imagen y desplegar en la VM
         env:
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-          COOLIFY_SSH_KEY: ${{ secrets.COOLIFY_SSH_KEY }}
-          COOLIFY_HOST: ${{ vars.COOLIFY_HOST }}
-          COOLIFY_KNOWN_HOSTS: ${{ vars.COOLIFY_KNOWN_HOSTS }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
-          COOLIFY_SITE_URL: ${{ vars.COOLIFY_SITE_URL }}
-        run: sh deploy/coolify-deploy.sh
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          SSH="ssh -i ~/.ssh/id_deploy deploy@$DEPLOY_HOST"
+          docker save get-a-jobatest | gzip | $SSH 'gunzip | docker load'
+          $SSH 'cd /opt/get-a-job && docker-compose up -d --force-recreate'
