@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vm-deploy-APP
+  group: vm-deploy-get-a-job
   cancel-in-progress: false
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Construir imagen
-        run: docker build -t IMAGE:latest .
+        run: docker build -t get-a-job:latest .
       - name: Enviar imagen y desplegar en la VM
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -32,5 +32,5 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
           SSH="ssh -i ~/.ssh/id_deploy deploy@$DEPLOY_HOST"
-          docker save IMAGE:latest | gzip | $SSH 'gunzip | docker load'
-          $SSH 'cd APPDIR && docker-compose up -d --force-recreate'
+          docker save get-a-job:latest | gzip | $SSH 'gunzip | docker load'
+          $SSH 'cd /opt/get-a-job && docker-compose up -d --force-recreate'
